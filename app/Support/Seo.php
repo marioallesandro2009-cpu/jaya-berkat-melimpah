@@ -45,7 +45,7 @@ final class Seo
      * @param  array<string, mixed>|null  $image
      * @return SeoMeta
      */
-    public static function page(array $data, string $name, string $title, ?string $description, ?array $image = null): array
+    public static function page(array $data, string $name, string $title, ?string $description, ?array $image = null, bool $preloadImage = true): array
     {
         $settings = $data['settings'];
 
@@ -56,7 +56,8 @@ final class Seo
             paths: Links::pagePaths($name),
             image: $image['large'] ?? $settings['seo']['image'],
             imageAlt: (string) ($image['alt'] ?? $settings['companyName']),
-            preload: $image,
+            // $preloadImage is false when the image is only the social-share picture and sits below the fold
+            preload: $preloadImage ? $image : null,
         );
     }
 

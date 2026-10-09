@@ -408,13 +408,13 @@ p.body-text { color: var(--ink-soft); max-width: var(--measure); }
 .hero-sub { margin-top: var(--space-md); max-width: 44ch; font-size: clamp(1rem, 1.4vw, 1.15rem); color: var(--paper-soft); }
 .hero-cta { margin-top: var(--space-lg); display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
 
-[data-hero-in] { transition: opacity 700ms var(--ease-editorial), transform 800ms var(--ease-editorial); }
+[data-hero-in] { transition: opacity 480ms var(--ease-editorial), transform 560ms var(--ease-editorial); }
 .js [data-hero-in] { opacity: 0; transform: translateY(30px); }
 .js .is-loaded [data-hero-in] { opacity: 1; transform: none; }
-.js .is-loaded [data-hero-in="1"] { transition-delay: 80ms; }
-.js .is-loaded [data-hero-in="2"] { transition-delay: 140ms; }
-.js .is-loaded [data-hero-in="3"] { transition-delay: 220ms; }
-.js .is-loaded [data-hero-in="4"] { transition-delay: 300ms; }
+.js .is-loaded [data-hero-in="1"] { transition-delay: 40ms; }
+.js .is-loaded [data-hero-in="2"] { transition-delay: 90ms; }
+.js .is-loaded [data-hero-in="3"] { transition-delay: 140ms; }
+.js .is-loaded [data-hero-in="4"] { transition-delay: 190ms; }
 
 .hero-scroll {
   position: absolute;

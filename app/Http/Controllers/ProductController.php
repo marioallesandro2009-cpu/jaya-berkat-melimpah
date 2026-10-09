@@ -55,7 +55,7 @@ class ProductController extends Controller
         $active = $current !== null || array_filter($filters) !== [] || $q !== '';
 
         $section = $data['sections']['products'] ?? null;
-        $seo = Seo::page($data, 'products', (string) ($section['title'] ?? __('Products')), $section['body'] ?? null, $allProducts[0]['image'] ?? null);
+        $seo = Seo::page($data, 'products', (string) ($section['title'] ?? __('Products')), $section['body'] ?? null, $allProducts[0]['image'] ?? null, preloadImage: false);
 
         Locales::setPagePaths(Links::pagePaths('products'));
 
