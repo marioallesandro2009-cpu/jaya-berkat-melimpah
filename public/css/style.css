@@ -1767,12 +1767,6 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
   background: radial-gradient(66% 34% at 62% 14%, rgba(86, 190, 214, 0.3), rgba(86, 190, 214, 0) 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 16%); }
-.sea-surface { position: absolute; left: 0; top: 0; width: 100%; height: clamp(100px, 13vw, 190px);
-  /* starts at the hero's colour (transparent), glows a little below the edge, and fades out again */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%); }
-.sea-surface svg { position: absolute; left: 0; top: 0; width: 200%; height: 100%; animation: seaDrift 70s linear infinite; will-change: transform; }
-.sea-surface svg + svg { opacity: 0.6; animation-duration: 110s; animation-direction: reverse; }
 .sea-rays { position: absolute; left: -10%; top: 0; width: 120%; height: 62%; will-change: transform;
   background: repeating-linear-gradient(104deg, rgba(190, 240, 250, 0) 0 7%, rgba(190, 240, 250, 0.1) 9% 11%, rgba(190, 240, 250, 0) 14% 21%, rgba(190, 240, 250, 0.07) 23% 24.5%, rgba(190, 240, 250, 0) 27% 36%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, rgba(0, 0, 0, 0.55) 44%, transparent 100%);
@@ -1810,9 +1804,8 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
 .statement .stat-label, .statement .body-text { color: rgba(var(--warm-off-white-rgb), 0.9); }
 .statement .display, .statement .numeral, .statement .body-text { text-shadow: 0 1px 20px rgba(7, 26, 33, 0.5); }
 
-@keyframes seaDrift { to { transform: translateX(-50%); } }
 @keyframes raySway { from { transform: translateX(-3%) skewX(-2deg); } to { transform: translateX(3%) skewX(2deg); } }
-@media (prefers-reduced-motion: reduce) { .sea-surface svg, .sea-rays { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sea-rays { animation: none; } }
 
 /* ==========================================================================
    Brightness steps down the page: hero (brightest) > statement (middle) > origin band (darkest)
