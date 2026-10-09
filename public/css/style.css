@@ -1828,3 +1828,21 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
     rgba(var(--sea-mid-rgb), 0) 100%);
 }
 .band::after { background: linear-gradient(90deg, rgba(var(--sea-floor-rgb), 0.95) 0%, rgba(var(--sea-floor-rgb), 0.86) 45%, rgba(var(--sea-floor-rgb), 0.8) 100%), linear-gradient(180deg, rgba(var(--sea-floor-rgb), 0.3), rgba(var(--sea-floor-rgb), 0.65)); }
+
+/* The hero's lower scrim melts into the colour of the water the statement starts with (--sea-surface), never darker than it:
+   the page gets brighter-to-darker in one direction only, with no dark band at the seam. */
+.hero-scrim {
+  background:
+    linear-gradient(180deg, rgba(var(--deep-ocean-rgb), 0.3) 0%, rgba(var(--deep-ocean-rgb), 0.05) 35%, rgba(var(--sea-surface-rgb), 0) 58%, rgba(var(--sea-surface-rgb), 0.22) 72%, rgba(var(--sea-surface-rgb), 0.5) 85%, rgba(var(--sea-surface-rgb), 0.82) 94%, var(--sea-surface) 100%),
+    linear-gradient(90deg, rgba(var(--deep-ocean-rgb), 0.55) 0%, rgba(var(--deep-ocean-rgb), 0) 60%);
+}
+.hero.has-3d .hero-scrim {
+  background:
+    linear-gradient(180deg, rgba(var(--deep-ocean-rgb), 0.16) 0%, rgba(var(--deep-ocean-rgb), 0) 24%, rgba(var(--sea-surface-rgb), 0) 56%, rgba(var(--sea-surface-rgb), 0.2) 70%, rgba(var(--sea-surface-rgb), 0.5) 84%, rgba(var(--sea-surface-rgb), 0.84) 94%, var(--sea-surface) 100%),
+    linear-gradient(90deg, rgba(var(--deep-ocean-rgb), 0.62) 0%, rgba(var(--deep-ocean-rgb), 0.3) 30%, rgba(var(--deep-ocean-rgb), 0) 54%);
+}
+:root { --sea-surface-rgb: 11, 59, 82; }
+/* seam colour a little brighter, and the statement only ever darkens below it (no valley at the seam) */
+:root { --sea-surface: #0d4863; --sea-surface-rgb: 13, 72, 99; }
+.sea-column { background: linear-gradient(180deg, var(--sea-surface) 0%, #0d4560 16%, #0c415b 42%, #0b3e57 72%, var(--sea-mid) 100%); }
+.sea-column::before { background: radial-gradient(66% 34% at 62% 14%, rgba(86, 190, 214, 0.1), rgba(86, 190, 214, 0) 100%); }
