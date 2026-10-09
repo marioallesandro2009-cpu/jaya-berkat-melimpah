@@ -411,10 +411,10 @@ p.body-text { color: var(--ink-soft); max-width: var(--measure); }
 [data-hero-in] { transition: opacity 700ms var(--ease-editorial), transform 800ms var(--ease-editorial); }
 .js [data-hero-in] { opacity: 0; transform: translateY(30px); }
 .js .is-loaded [data-hero-in] { opacity: 1; transform: none; }
-.js .is-loaded [data-hero-in="1"] { transition-delay: 500ms; }
-.js .is-loaded [data-hero-in="2"] { transition-delay: 650ms; }
-.js .is-loaded [data-hero-in="3"] { transition-delay: 820ms; }
-.js .is-loaded [data-hero-in="4"] { transition-delay: 980ms; }
+.js .is-loaded [data-hero-in="1"] { transition-delay: 80ms; }
+.js .is-loaded [data-hero-in="2"] { transition-delay: 140ms; }
+.js .is-loaded [data-hero-in="3"] { transition-delay: 220ms; }
+.js .is-loaded [data-hero-in="4"] { transition-delay: 300ms; }
 
 .hero-scroll {
   position: absolute;
@@ -1715,8 +1715,8 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
 /* 10. floating WhatsApp button (resources/views/components/layout/whatsapp-float.blade.php) */
 .wa-float {
   position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 96;
-  display: inline-flex; align-items: center; gap: 0.55rem;
-  height: 3.4rem; min-width: 3.4rem; padding: 0 0.95rem; justify-content: center;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0;
+  height: 3.4rem; width: 3.4rem; padding: 0;
   color: #fff; background: #1faa59; border-radius: 999px;
   box-shadow: 0 8px 24px rgba(7, 26, 33, 0.28), 0 1px 3px rgba(7, 26, 33, 0.3);
   text-decoration: none; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.01em;
@@ -1724,9 +1724,14 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
 }
 .wa-float:hover { background: #17934c; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(7, 26, 33, 0.34), 0 1px 3px rgba(7, 26, 33, 0.3); }
 .wa-float svg { flex: none; }
-.wa-float-label { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width 260ms var(--ease-editorial), opacity 200ms ease; }
-.wa-float:hover .wa-float-label, .wa-float:focus-visible .wa-float-label { max-width: 8rem; opacity: 1; }
-@media (max-width: 720px) { .wa-float { right: 1rem; bottom: 1rem; height: 3.2rem; min-width: 3.2rem; } }
+/* a perfect circle at rest; on hover it grows into a pill that shows the label */
+.wa-float { transition: width 260ms var(--ease-editorial), transform 200ms var(--ease-editorial), box-shadow 200ms ease, background 200ms ease; }
+.wa-float-label { width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: width 260ms var(--ease-editorial), margin 260ms var(--ease-editorial), opacity 200ms ease; }
+@media (hover: hover) {
+  .wa-float:hover { width: 8.6rem; }
+  .wa-float:hover .wa-float-label, .wa-float:focus-visible .wa-float-label { width: 4.6rem; margin-left: 0.55rem; opacity: 1; }
+}
+@media (max-width: 720px) { .wa-float { right: 1rem; bottom: 1rem; height: 3.2rem; width: 3.2rem; } }
 /* the inquiry list button stays reachable above it */
 .has-wa .inquiry-bar { bottom: 5.4rem; }
 

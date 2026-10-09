@@ -8,7 +8,10 @@
     $oceanFile = app()->isLocal() && request('ocean') === 'lite' ? 'ocean3d-lite.min.js' : 'ocean3d.min.js';
     $oceanJs = public_path('js/'.$oceanFile);
     // chosen in the admin (Pengaturan Situs > Umum > Tampilan hero beranda): the 3D sea, or just the photograph / slide show
-    $hero3d = ($settings['heroMode'] ?? '3d') === '3d' && is_file($oceanJs);
+    $heroMode = $settings['heroMode'] ?? 'auto';
+    $hero3d = in_array($heroMode, ['auto', '3d'], true) && is_file($oceanJs);
+    // 'auto': phones keep the photograph (the 3D bundle is not even downloaded there); '3d': every device
+    $phones3d = $heroMode === '3d';
     $oceanNonce = \Illuminate\Support\Facades\Vite::cspNonce();
 @endphp
 <x-layouts::app :seo="$seo" :settings="$settings" :json-ld="$jsonLd">
@@ -62,6 +65,7 @@
         {{-- The 3D bundle (about 1 MB of JavaScript) is fetched only after the page has loaded and the browser is idle, so
              parsing it never competes with the first paint or the hero photograph (the largest paint). --}}
         <script @if ($oceanNonce) nonce="{{ $oceanNonce }}" @endif>(function () {
+            if ({{ $phones3d ? 'false' : 'true' }} && matchMedia('(max-width: 720px)').matches) return;
             var src = '{{ asset('js/'.$oceanFile) }}?v={{ filemtime($oceanJs) }}', nonce = document.currentScript && document.currentScript.nonce;
             function load() { var s = document.createElement('script'); s.src = src; if (nonce) s.nonce = nonce; document.head.appendChild(s); }
             function idle() { 'requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 1500 }) : setTimeout(load, 200); }

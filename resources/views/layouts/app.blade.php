@@ -112,6 +112,9 @@
 
         <x-layout.whatsapp-float :settings="$settings" />
 
+        {{-- Starts the hero text intro as soon as the page is parsed, not when main.js (deferred) has been downloaded and run: on a slow phone the headline would otherwise stay invisible for seconds. --}}
+        <script @if ($nonce) nonce="{{ $nonce }}" @endif>requestAnimationFrame(function () { document.body.classList.add('is-loaded'); });</script>
+
         <script src="{{ $asset('js/main.js') }}" @if ($nonce) nonce="{{ $nonce }}" @endif defer></script>
     </body>
 </html>

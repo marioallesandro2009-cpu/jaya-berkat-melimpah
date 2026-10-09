@@ -128,11 +128,11 @@ class ManageSiteSettings extends Page
                                 Select::make('hero_mode')
                                     ->label('Tampilan hero beranda')
                                     ->options(SiteSetting::HERO_MODES)
-                                    ->default('3d')
+                                    ->default('auto')
                                     ->required()
                                     ->native(false)
                                     ->selectablePlaceholder(false)
-                                    ->helperText('Animasi 3D: laut, kapal, dan matahari bergerak (dimuat setelah halaman tampil; di perangkat yang menolaknya otomatis memakai gambar). Gambar: foto atau slide dari menu Slide Hero.'),
+                                    ->helperText('Animasi 3D: laut, kapal, dan matahari bergerak, dimuat setelah halaman tampil. Pilihan pertama menjalankannya hanya di komputer: ponsel (layar sempit) memakai foto sehingga halaman tetap cepat. Pilihan Gambar tidak memuat 3D sama sekali (foto atau slide dari menu Slide Hero). Perangkat yang lemah, koneksi lambat, atau pengguna reduced-motion selalu memakai foto.'),
                                 TextInput::make('hero_slide_duration')
                                     ->label('Pergantian slide hero')
                                     ->numeric()
