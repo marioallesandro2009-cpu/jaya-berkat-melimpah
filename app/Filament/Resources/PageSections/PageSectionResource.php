@@ -125,7 +125,7 @@ class PageSectionResource extends Resource
                 ->image()
                 ->acceptedFileTypes(SiteSetting::IMAGE_MIMES)
                 ->maxSize(5120)
-                ->helperText('Hanya dipakai blok yang punya foto. JPG, PNG, atau WebP, maks. 5 MB dan sisi terpanjang maks. 4000 px.'),
+                ->helperText('Hanya dipakai blok yang punya foto. Blok "statement" (Dari perairan Indonesia...) memakainya sebagai latar laut di belakang teks, dengan lapisan gelap otomatis; kosong = laut bawaan. JPG, PNG, atau WebP, maks. 5 MB dan sisi terpanjang maks. 4000 px.'),
             Translatable::fields(fn (string $locale): TextInput => TextInput::make("image_alt.{$locale}")
                 ->label(Translatable::label(PageSectionResource::LABELS['image_alt'], $locale))
                 ->maxLength(160)),

@@ -109,3 +109,4 @@ clouds) on three.js's `WebGPURenderer`: WebGPU where the browser has it, the lib
 Locally, `/?ocean=lite` loads the lite one. To make lite the default, change `$oceanFile` in `resources/views/home.blade.php`.
 
 Poly Haven's "Ship Pinnace" (CC0) was tried and dropped: it is a 17th-century warship, not a fishing vessel.
+

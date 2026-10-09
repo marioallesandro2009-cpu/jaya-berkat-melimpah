@@ -13,6 +13,7 @@
   /* Palette */
   --deep-ocean: #071A21;
   --near-black: #080D0F;
+  --sea-surface: #0b3b52;        /* the water just under the surface: where the hero ends and the statement begins */
   --warm-off-white: #F5F4EF;
   --white: #FFFFFF;
   --secondary-ocean: #123A43;
@@ -378,7 +379,7 @@ p.body-text { color: var(--ink-soft); max-width: var(--measure); }
 .hero-scrim {
   position: absolute; inset: 0;
   background:
-    linear-gradient(180deg, rgba(var(--deep-ocean-rgb), 0.30) 0%, rgba(var(--deep-ocean-rgb), 0.05) 35%, rgba(var(--deep-ocean-rgb), 0.55) 78%, var(--deep-ocean) 100%),
+    linear-gradient(180deg, rgba(var(--deep-ocean-rgb), 0.30) 0%, rgba(var(--deep-ocean-rgb), 0.05) 35%, rgba(var(--deep-ocean-rgb), 0.55) 78%, var(--sea-surface) 100%),
     linear-gradient(90deg, rgba(var(--deep-ocean-rgb), 0.55) 0%, rgba(var(--deep-ocean-rgb), 0) 60%);
   animation: scrimIn 1400ms var(--ease-reveal) both;
 }
@@ -1621,7 +1622,7 @@ a.catalogue-count:hover { color: var(--paper); }
 .hero.has-3d .hero-scrim {
   z-index: 2;   /* above the canvas (z 1), below the text (also z 2, later in the page) */
   background:
-    linear-gradient(180deg, rgba(var(--deep-ocean-rgb), 0.16) 0%, rgba(var(--deep-ocean-rgb), 0) 24%, rgba(var(--deep-ocean-rgb), 0) 58%, rgba(var(--deep-ocean-rgb), 0.05) 66%, rgba(var(--deep-ocean-rgb), 0.16) 74%, rgba(var(--deep-ocean-rgb), 0.34) 82%, rgba(var(--deep-ocean-rgb), 0.58) 89%, rgba(var(--deep-ocean-rgb), 0.82) 95%, var(--deep-ocean) 100%),
+    linear-gradient(180deg, rgba(var(--deep-ocean-rgb), 0.16) 0%, rgba(var(--deep-ocean-rgb), 0) 24%, rgba(var(--deep-ocean-rgb), 0) 58%, rgba(var(--deep-ocean-rgb), 0.05) 66%, rgba(var(--deep-ocean-rgb), 0.16) 74%, rgba(var(--deep-ocean-rgb), 0.34) 82%, rgba(var(--deep-ocean-rgb), 0.58) 89%, rgba(var(--deep-ocean-rgb), 0.5) 92%, var(--sea-surface) 100%),
     linear-gradient(90deg, rgba(var(--deep-ocean-rgb), 0.62) 0%, rgba(var(--deep-ocean-rgb), 0.3) 30%, rgba(var(--deep-ocean-rgb), 0) 54%);
 }
 
@@ -1748,3 +1749,67 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
 .hero.has-3d .eyebrow, .hero.has-3d .hero-title, .hero.has-3d .hero-sub { text-shadow: 0 1px 2px rgba(7, 26, 33, 0.35), 0 2px 22px rgba(7, 26, 33, 0.5); }
 .has-wa .hero-scroll { right: 5.6rem; }
 @media (max-width: 720px) { .has-wa .hero-scroll { display: none; } }
+
+/* ==========================================================================
+   Statement: a side view of the sea, painted in CSS. The top is the water just under the surface (the colour the hero
+   ends in), with a shimmering waterline and shafts of light; the water darkens with depth and is deep-ocean at the
+   bottom, where the origin band begins. A photo uploaded for this block in the admin replaces the painting.
+   ========================================================================== */
+.statement { position: relative; overflow: hidden; padding: clamp(6rem, 11vw, 11rem) 0 clamp(6.5rem, 12vw, 12rem); }
+.statement-media { position: absolute; inset: 0; }
+.statement-media > img, .statement-media picture, .statement-media picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.statement .wrap { position: relative; z-index: 3; }
+
+.sea-column { position: absolute; inset: 0; overflow: hidden;
+  background: linear-gradient(180deg, var(--sea-surface) 0%, #0a3448 16%, #082a3b 36%, #071f2c 58%, var(--deep-ocean) 84%, var(--deep-ocean) 100%); }
+/* a pool of light under the surface, masked so it is nothing at the very top edge (no step against the hero) */
+.sea-column::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(66% 34% at 62% 14%, rgba(86, 190, 214, 0.3), rgba(86, 190, 214, 0) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 16%); }
+.sea-surface { position: absolute; left: 0; top: 0; width: 100%; height: clamp(100px, 13vw, 190px);
+  /* starts at the hero's colour (transparent), glows a little below the edge, and fades out again */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%); }
+.sea-surface svg { position: absolute; left: 0; top: 0; width: 200%; height: 100%; animation: seaDrift 70s linear infinite; will-change: transform; }
+.sea-surface svg + svg { opacity: 0.6; animation-duration: 110s; animation-direction: reverse; }
+.sea-rays { position: absolute; left: -10%; top: 0; width: 120%; height: 62%; will-change: transform;
+  background: repeating-linear-gradient(104deg, rgba(190, 240, 250, 0) 0 7%, rgba(190, 240, 250, 0.1) 9% 11%, rgba(190, 240, 250, 0) 14% 21%, rgba(190, 240, 250, 0.07) 23% 24.5%, rgba(190, 240, 250, 0) 27% 36%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, rgba(0, 0, 0, 0.55) 44%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, rgba(0, 0, 0, 0.55) 44%, transparent 100%);
+  animation: raySway 40s ease-in-out infinite alternate; }
+.sea-particles { position: absolute; inset: 0; opacity: 0.55;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(190, 235, 245, 0.7) 0 1.2px, transparent 1.6px),
+    radial-gradient(circle at 31% 46%, rgba(190, 235, 245, 0.55) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 54% 24%, rgba(190, 235, 245, 0.6) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle at 73% 61%, rgba(190, 235, 245, 0.5) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 88% 33%, rgba(190, 235, 245, 0.65) 0 1.2px, transparent 1.7px),
+    radial-gradient(circle at 22% 82%, rgba(190, 235, 245, 0.4) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 64% 90%, rgba(190, 235, 245, 0.35) 0 1px, transparent 1.4px);
+  background-size: 520px 460px;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 88%);
+  mask-image: linear-gradient(180deg, #000, transparent 88%); }
+/* a photo, when the admin uploads one, sits under a dark scrim that fades to the same colours at both edges */
+.statement--photo::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, var(--sea-surface) 0%, rgba(var(--deep-ocean-rgb), 0.8) 20%, rgba(var(--deep-ocean-rgb), 0.76) 60%, rgba(var(--deep-ocean-rgb), 0.9) 90%, var(--deep-ocean) 100%); }
+
+/* depth scale: a thin ruler on the right edge, so the page reads as a dive from the surface to the deep */
+.depth-scale { position: absolute; top: 9%; bottom: 8%; right: clamp(0.8rem, 2.4vw, 2.4rem); z-index: 2; width: 1px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(190, 240, 250, 0.5), rgba(190, 240, 250, 0.08)); }
+.depth-scale span { position: absolute; right: 12px; white-space: nowrap; font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(210, 242, 250, 0.62); }
+.depth-scale span::after { content: ''; position: absolute; right: -12px; top: 50%; width: 8px; height: 1px; background: rgba(190, 240, 250, 0.55); }
+.depth-scale span:nth-child(1) { top: 0; transform: translateY(-50%); }
+.depth-scale span:nth-child(2) { top: 50%; transform: translateY(-50%); }
+.depth-scale span:nth-child(3) { top: 100%; transform: translateY(-50%); }
+@media (max-width: 900px) { .depth-scale { display: none; } }
+
+.statement-grid { gap: clamp(3rem, 9vw, 10rem); }
+.stats--aside { gap: var(--space-lg) var(--space-lg); margin-bottom: var(--space-xl); }
+.statement .stat { border-top-color: rgba(var(--warm-off-white-rgb), 0.28); padding-top: var(--space-sm); }
+.statement .stat-label, .statement .body-text { color: rgba(var(--warm-off-white-rgb), 0.9); }
+.statement .display, .statement .numeral, .statement .body-text { text-shadow: 0 1px 20px rgba(7, 26, 33, 0.5); }
+
+@keyframes seaDrift { to { transform: translateX(-50%); } }
+@keyframes raySway { from { transform: translateX(-3%) skewX(-2deg); } to { transform: translateX(3%) skewX(2deg); } }
+@media (prefers-reduced-motion: reduce) { .sea-surface svg, .sea-rays { animation: none; } }
