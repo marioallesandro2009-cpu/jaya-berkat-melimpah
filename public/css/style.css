@@ -1813,3 +1813,25 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
 @keyframes seaDrift { to { transform: translateX(-50%); } }
 @keyframes raySway { from { transform: translateX(-3%) skewX(-2deg); } to { transform: translateX(3%) skewX(2deg); } }
 @media (prefers-reduced-motion: reduce) { .sea-surface svg, .sea-rays { animation: none; } }
+
+/* ==========================================================================
+   Brightness steps down the page: hero (brightest) > statement (middle) > origin band (darkest)
+   ========================================================================== */
+:root { --sea-mid: #0a3a52; --sea-mid-rgb: 10, 58, 82; --sea-floor-rgb: 3, 11, 15; }
+/* statement: sunlit teal at the top, a deep blue (not near-black) at the bottom */
+.sea-column { background: linear-gradient(180deg, var(--sea-surface) 0%, #0d4560 18%, #0c4059 44%, #0b3d56 72%, var(--sea-mid) 100%); }
+.statement--photo::before { background: linear-gradient(180deg, var(--sea-surface) 0%, rgba(var(--sea-mid-rgb), 0.55) 20%, rgba(var(--sea-mid-rgb), 0.5) 60%, rgba(var(--sea-mid-rgb), 0.7) 90%, var(--sea-mid) 100%); }
+/* origin band: starts at the statement's last colour and sinks into the darkest water of the page */
+.band { background: rgb(var(--sea-floor-rgb)); }
+.band::before {
+  height: min(52%, 24rem);
+  background: linear-gradient(180deg,
+    var(--sea-mid) 0%,
+    rgba(var(--sea-mid-rgb), 0.9) 10%,
+    rgba(var(--sea-mid-rgb), 0.72) 26%,
+    rgba(var(--sea-mid-rgb), 0.5) 44%,
+    rgba(var(--sea-mid-rgb), 0.28) 64%,
+    rgba(var(--sea-mid-rgb), 0.1) 84%,
+    rgba(var(--sea-mid-rgb), 0) 100%);
+}
+.band::after { background: linear-gradient(90deg, rgba(var(--sea-floor-rgb), 0.95) 0%, rgba(var(--sea-floor-rgb), 0.86) 45%, rgba(var(--sea-floor-rgb), 0.8) 100%), linear-gradient(180deg, rgba(var(--sea-floor-rgb), 0.3), rgba(var(--sea-floor-rgb), 0.65)); }
