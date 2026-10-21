@@ -92,6 +92,9 @@ $ARTISAN migrate --force
 step "Daftar produk (CommoditySeeder: hanya menambah yang belum ada, tidak menimpa suntingan admin)"
 $ARTISAN db:seed --class=CommoditySeeder --force
 
+step "Hapus produk contoh (RetireSampleCatalogSeeder: hanya baris berlabel Contoh)"
+$ARTISAN db:seed --class=RetireSampleCatalogSeeder --force
+
 step "Profil perusahaan (CompanyProfileSeeder: pimpinan, sejarah, kontak; hanya mengganti data contoh)"
 $ARTISAN db:seed --class=CompanyProfileSeeder --force
 

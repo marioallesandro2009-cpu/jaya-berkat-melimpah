@@ -6,9 +6,11 @@ use App\Models\Leader;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\SiteSetting;
+use App\Models\Species;
 use App\Models\TimelineItem;
 use Database\Seeders\CommoditySeeder;
 use Database\Seeders\CompanyProfileSeeder;
+use Database\Seeders\RetireSampleCatalogSeeder;
 use Illuminate\Support\Facades\Mail;
 
 beforeEach(fn () => seedSite());
@@ -100,4 +102,42 @@ it('lets the admin change the contact person', function () {
 
     expect(SiteSetting::current()->fresh()->contact_person)->toBe('Someone Else');
     $this->get('/')->assertSee('Someone Else');
+});
+
+it('gives every brochure product a credited reference photo', function () {
+    foreach (Product::query()->where('is_sample', false)->get() as $product) {
+        expect($product->image_url)->not->toBeNull($product->slug)
+            ->and($product->image_credit)->toContain('/')
+            ->and($product->image_is_reference)->toBeTrue();
+    }
+});
+
+it('takes the demo catalogue off the site once the real products are in, and only then', function () {
+    $this->seed(RetireSampleCatalogSeeder::class);
+
+    expect(Product::count())->toBe(17)
+        ->and(Product::query()->where('is_sample', true)->count())->toBe(0)
+        ->and(ProductCategory::query()->active()->ordered()->pluck('slug')->all())->toBe(['lobsters-crabs', 'shrimp', 'cephalopods-eel', 'coral-fish', 'tuna'])
+        ->and(Product::query()->where('is_featured', true)->count())->toBe(6);
+
+    // the species of two real products stay, without the demo sashimi text
+    $yellowfin = Species::query()->where('slug', 'yellowfin-tuna')->firstOrFail();
+    expect($yellowfin->cuts()->count())->toBe(0)->and($yellowfin->is_sample)->toBeFalse();
+
+    $this->get('/products')->assertOk()->assertSee('Mud Crab')->assertDontSee('Atlantic Salmon')->assertDontSee('Hamachi');
+    $this->get('/products/tuna/yellowfin-tuna')->assertOk();
+    $this->get('/products?view=compact')->assertOk()->assertSee('prow-name', false);
+
+    // run again: nothing changes
+    $this->seed(RetireSampleCatalogSeeder::class);
+    expect(Product::count())->toBe(17);
+});
+
+it('leaves the demo catalogue alone when there are no real products yet', function () {
+    Product::query()->where('is_sample', false)->get()->each->delete();
+    $before = Product::count();
+
+    $this->seed(RetireSampleCatalogSeeder::class);
+
+    expect(Product::count())->toBe($before);
 });

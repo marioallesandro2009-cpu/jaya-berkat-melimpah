@@ -110,3 +110,24 @@ Locally, `/?ocean=lite` loads the lite one. To make lite the default, change `$o
 
 Poly Haven's "Ship Pinnace" (CC0) was tried and dropped: it is a 17th-century warship, not a fishing vessel.
 
+## Product photos of the brochure products
+
+Photographs of the species (not of these exact packs: the product pages mark them as reference photos), from Wikimedia Commons. Cropped and resized to 1600 px. Yellowfin Tuna (IQF) and Red Snapper (IQF) reuse the species photos credited in the table above. White Snapper has no good free photo of its own species; it shows another snapper (Lutjanus ehrenbergii) as a stand-in, to be replaced by the company's own photo. Replace all of them with the company's own photography in the admin (Produk).
+
+| key | title | author | licence | source |
+|---|---|---|---|---|
+| `p-lobster` | Palinuridae Panulirus polyphagus 1.jpg | NasserHalaweh | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Palinuridae_Panulirus_polyphagus_1.jpg |
+| `p-slipper-lobster` | Thenus orientalis.jpg | SeeingMole | CC0 | https://commons.wikimedia.org/wiki/File:Thenus_orientalis.jpg |
+| `p-mud-crab` | Scylla serrata by OpenCage.jpg |  | CC BY-SA 2.5 | https://commons.wikimedia.org/wiki/File:Scylla_serrata_by_OpenCage.jpg |
+| `p-white-vannamei` | Litopenaeus vannamei55.JPG | Xufanc | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Litopenaeus_vannamei55.JPG |
+| `p-octopus` | Octopus cyanea Maldives.JPG | Ahmed Abdul Rahman | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Octopus_cyanea_Maldives.JPG |
+| `p-cuttlefish` | Sepia común (Sepia officinalis), Parque natural de la Arrábida, Portugal, 2020-07-21, DD 63.jpg | Diego Delso | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sepia_com%C3%BAn_(Sepia_officinalis),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2020-07-21,_DD_63.jpg |
+| `p-squid` | Uroteuthis duvaucelii 122342233.jpg | Karim Haddad | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Uroteuthis_duvaucelii_122342233.jpg |
+| `p-eel` | American Eel (Anguilla rostrata) - white background.jpg | USFWS Mountain Prairie | Public domain | https://commons.wikimedia.org/wiki/File:American_Eel_(Anguilla_rostrata)_-_white_background.jpg |
+| `p-white-snapper` | Pargos (Lutjanus ehrenbergii), islas Ad Dimaniyat, Omán, 2024-08-13, DD 124.jpg | Diego Delso | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Pargos_(Lutjanus_ehrenbergii),_islas_Ad_Dimaniyat,_Om%C3%A1n,_2024-08-13,_DD_124.jpg |
+| `p-king-snapper` | Colas à bandes dorées (Pristipomoides multidens) (Ifremer 00762-87385).jpg | Hugues Evano (IFREMER, Délégation océan Indien (DOI), Département Ressources Biologiques et Environnement (RBE | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Colas_%C3%A0_bandes_dor%C3%A9es_(Pristipomoides_multidens)_(Ifremer_00762-87385).jpg |
+| `p-grouper` | Epinephelus coioides Uotto.jpg | タウナギ | CC0 | https://commons.wikimedia.org/wiki/File:Epinephelus_coioides_Uotto.jpg |
+| `p-emperor` | Lethrinus lentjan 163537223.jpg | Paul Asman | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Lethrinus_lentjan_163537223.jpg |
+| `p-sweetlip` | Gaterin noir (Plectorhinchus gibbosus) (Ifremer 00762-87354).jpg | Hugues Evano (IFREMER, Délégation océan Indien (DOI), Département Ressources Biologiques et Environnement (RBE | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Gaterin_noir_(Plectorhinchus_gibbosus)_(Ifremer_00762-87354).jpg |
+| `p-parrotfish` | Perroquet barbe bleue (Scarus ghobban) (Ifremer 00762-87435).jpg | Jerome Huet (IFREMER, Délégation océan Indien (DOI), Département Ressources Biologiques et Environnement (RBE) | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Perroquet_barbe_bleue_(Scarus_ghobban)_(Ifremer_00762-87435).jpg |
+| `p-skipjack-tuna` | Katsuwonus pelamis Cyprus.jpg | Jo Langeneck | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Katsuwonus_pelamis_Cyprus.jpg |

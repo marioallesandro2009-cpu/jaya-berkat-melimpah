@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\SiteSetting;
 use App\Models\Species;
+use Database\Seeders\Concerns\SeedsImages;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -29,6 +30,23 @@ use Illuminate\Support\Str;
  */
 class CommoditySeeder extends Seeder
 {
+    use SeedsImages;
+
+    /** product slug => key in data/catalog-images.json (photos from Wikimedia Commons: see docs/image-credits.md). */
+    private const PHOTOS = [
+        'lobster' => 'p-lobster', 'slipper-lobster' => 'p-slipper-lobster', 'mud-crab' => 'p-mud-crab', 'white-vannamei' => 'p-white-vannamei',
+        'octopus' => 'p-octopus', 'cuttlefish' => 'p-cuttlefish', 'squid' => 'p-squid', 'eel' => 'p-eel',
+        'red-snapper-iqf' => 'sp-red-snapper', 'white-snapper' => 'p-white-snapper', 'king-snapper' => 'p-king-snapper', 'grouper' => 'p-grouper',
+        'emperor' => 'p-emperor', 'sweetlip' => 'p-sweetlip', 'parrotfish' => 'p-parrotfish',
+        'yellowfin-tuna-iqf' => 'sp-yellowfin-tuna', 'skipjack-tuna' => 'p-skipjack-tuna',
+    ];
+
+    /** The ones the showcase view opens with. */
+    private const FEATURED = ['lobster', 'mud-crab', 'white-vannamei', 'octopus', 'grouper', 'yellowfin-tuna-iqf'];
+
+    /** @var array<string, array<string, mixed>> */
+    private array $images = [];
+
     private const MOQ = ['1 FCL (20 ft container)', '1 FCL (kontainer 20 ft)'];
 
     private const PACKAGING = [
@@ -119,6 +137,7 @@ class CommoditySeeder extends Seeder
 
     public function run(): void
     {
+        $this->images = json_decode((string) file_get_contents(database_path('seeders/data/catalog-images.json')), true, 512, JSON_THROW_ON_ERROR);
         $brand = (string) (SiteSetting::query()->value('company_name') ?: 'PT Jaya Berkat Melimpah');
         $createdCategory = false;
         $categories = [];
@@ -167,11 +186,14 @@ class CommoditySeeder extends Seeder
             $species = $this->species($speciesSlug ?? $slug, $category, $speciesSlug === null ? $name : null, $scientific, 100 + $i, $brand);
             $product = Product::query()->where('slug', $slug)->first();
 
-            if ($product && ($product->is_sample || $product->specs)) {
-                continue;     // edited in the admin (or a sample): leave it alone
+            if (! $product || (! $product->is_sample && ! $product->specs)) {
+                $product = $this->saveProduct($product, $slug, $category, $species, $name, $scientific, $processes, $freezing, $size, $extra, 100 + $i);
             }
 
-            $this->saveProduct($product, $slug, $category, $species, $name, $scientific, $processes, $freezing, $size, $extra, 100 + $i);
+            // a photo is only added where there is none: one uploaded in the admin is never replaced
+            if (! $product->is_sample) {
+                $this->photo($product, $species, self::PHOTOS[$slug] ?? null);
+            }
         }
     }
 
@@ -209,13 +231,39 @@ class CommoditySeeder extends Seeder
         return $species;
     }
 
+    private function photo(Product $product, Species $species, ?string $key): void
+    {
+        if ($key === null || ! isset($this->images[$key])) {
+            return;
+        }
+
+        $image = $this->images[$key];
+        $credit = ['credit' => ['title' => $image['title'], 'author' => $image['author'], 'license' => $image['license'], 'source' => $image['source']]];
+
+        if ($product->getMedia('image')->isEmpty()) {
+            $product->update([
+                'image_url' => $image['url'],
+                'image_credit' => Str::limit("{$image['title']} / {$image['author']} / {$image['license']} / {$image['source']}", 480, ''),
+                // the photo shows the species, not this exact specification
+                'image_is_reference' => true,
+                'image_alt' => ['en' => $product->translation('name', 'en').' (reference photo)', 'id' => $product->translation('name', 'id').' (foto acuan)'],
+            ]);
+            $this->attachServiceImage($product, 'image', $image['file'], 1600, 1000, $credit);
+        }
+
+        if ($species->getMedia('image')->isEmpty()) {
+            $species->update(['image_url' => $image['url'], 'image_credit' => Str::limit("{$image['title']} / {$image['author']} / {$image['license']}", 480, '')]);
+            $this->attachServiceImage($species, 'image', $image['file'], 1600, 1000, $credit);
+        }
+    }
+
     /**
      * @param  list<string>  $processes
      * @param  list<string>  $freezing
      * @param  array{0: string, 1: string}|null  $size
      * @param  list<array{0: array{0: string, 1: string}, 1: array{0: string, 1: string}}>  $extra
      */
-    private function saveProduct(?Product $product, string $slug, ProductCategory $category, Species $species, string $name, string $scientific, array $processes, array $freezing, ?array $size, array $extra, int $order): void
+    private function saveProduct(?Product $product, string $slug, ProductCategory $category, Species $species, string $name, string $scientific, array $processes, array $freezing, ?array $size, array $extra, int $order): Product
     {
         $id = fn (array $terms): string => implode('; ', array_map(fn (string $t): string => self::TERMS[$t] ?? $t, $terms));
         $en = fn (array $terms): string => implode('; ', $terms);
@@ -269,7 +317,7 @@ class CommoditySeeder extends Seeder
             'seo_title' => ['en' => "{$name} | {$brand}", 'id' => "{$name} | {$brand}"],
             'seo_description' => ['en' => Str::limit($introEn, 155, ''), 'id' => Str::limit($introId, 155, '')],
             'detail_status' => Product::PUBLISHED,
-            'is_featured' => false,
+            'is_featured' => in_array($slug, self::FEATURED, true),
             'is_sample' => false,
             'is_active' => true,
             'sort_order' => $order,
@@ -282,6 +330,8 @@ class CommoditySeeder extends Seeder
         }
 
         $this->reviewed($product, ['name', 'description', 'intro', 'content', 'image_alt', 'seo_title', 'seo_description']);
+
+        return $product;
     }
 
     /** The Indonesian text is written by hand above: mark it as checked so the site shows it. */
