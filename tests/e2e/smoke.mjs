@@ -10,7 +10,7 @@
 import { chromium } from 'playwright-core';
 
 const BASE = (process.env.BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
-const PAGES = ['/', '/id', '/company', '/products', '/products/tuna/yellowfin-tuna', '/products/yellowfin-tuna-whole', '/news', '/photo-credits'];
+const PAGES = ['/', '/id', '/company', '/products', '/products/tuna/yellowfin-tuna', '/products/lobster', '/news', '/photo-credits'];
 const WIDTHS = [390, 1440];
 const GL_ARGS = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
