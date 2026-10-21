@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Certification;
 use App\Models\Contracts\HasTranslatableFields;
 use App\Models\Leader;
 use App\Models\PageSection;
@@ -32,7 +33,14 @@ class CompanyProfileSeeder extends Seeder
     {
         $this->leaders();
         $this->history();
+        $this->certifications();
         $this->contact();
+    }
+
+    /** The company holds no certification yet: the sample ones (HACCP, ISO, Halal) go, and the section hides itself until one is added in the admin. */
+    private function certifications(): void
+    {
+        Certification::query()->where('is_sample', true)->get()->each->delete();
     }
 
     private function leaders(): void

@@ -1814,9 +1814,9 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
 /* statement: sunlit teal at the top, a deep blue (not near-black) at the bottom */
 .sea-column { background: linear-gradient(180deg, var(--sea-surface) 0%, #0d4560 18%, #0c4059 44%, #0b3d56 72%, var(--sea-mid) 100%); }
 .statement--photo::before { background: linear-gradient(180deg, var(--sea-surface) 0%, rgba(var(--sea-mid-rgb), 0.55) 20%, rgba(var(--sea-mid-rgb), 0.5) 60%, rgba(var(--sea-mid-rgb), 0.7) 90%, var(--sea-mid) 100%); }
-/* origin band: starts at the statement's last colour and sinks into the darkest water of the page */
-.band { background: rgb(var(--sea-floor-rgb)); }
-.band::before {
+/* the home origin band only (other bands, e.g. on the company page, follow a plain deep-ocean section and keep the original colours): starts at the statement's last colour and sinks into the darkest water of the page */
+#business.band { background: rgb(var(--sea-floor-rgb)); }
+#business.band::before {
   height: min(52%, 24rem);
   background: linear-gradient(180deg,
     var(--sea-mid) 0%,
@@ -1827,7 +1827,7 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
     rgba(var(--sea-mid-rgb), 0.1) 84%,
     rgba(var(--sea-mid-rgb), 0) 100%);
 }
-.band::after { background: linear-gradient(90deg, rgba(var(--sea-floor-rgb), 0.95) 0%, rgba(var(--sea-floor-rgb), 0.86) 45%, rgba(var(--sea-floor-rgb), 0.8) 100%), linear-gradient(180deg, rgba(var(--sea-floor-rgb), 0.3), rgba(var(--sea-floor-rgb), 0.65)); }
+#business.band::after { background: linear-gradient(90deg, rgba(var(--sea-floor-rgb), 0.95) 0%, rgba(var(--sea-floor-rgb), 0.86) 45%, rgba(var(--sea-floor-rgb), 0.8) 100%), linear-gradient(180deg, rgba(var(--sea-floor-rgb), 0.3), rgba(var(--sea-floor-rgb), 0.65)); }
 
 /* The hero's lower scrim melts into the colour of the water the statement starts with (--sea-surface), never darker than it:
    the page gets brighter-to-darker in one direction only, with no dark band at the seam. */
