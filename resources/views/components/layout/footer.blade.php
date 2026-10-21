@@ -43,6 +43,9 @@
                     @if ($settings['email'])
                         <li><a href="mailto:{{ $settings['email'] }}">{{ $settings['email'] }}</a></li>
                     @endif
+                    @if ($settings['contactPerson'])
+                        <li>{{ $settings['contactPerson'] }}</li>
+                    @endif
                     @if ($settings['phone'])
                         <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $settings['phone']) }}">{{ $settings['phone'] }}</a></li>
                     @endif

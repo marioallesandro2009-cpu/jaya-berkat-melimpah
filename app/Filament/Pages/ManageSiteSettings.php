@@ -154,6 +154,11 @@ class ManageSiteSettings extends Page
                                     ->maxLength(32)
                                     ->placeholder('+62 812 3456 7890')
                                     ->helperText('Dipakai untuk semua tombol WhatsApp (tombol "Tanya ketersediaan" di armada, CTA layanan, footer, menu mobile). Kosongkan: tombol armada/CTA diarahkan ke form kontak.'),
+                                TextInput::make('contact_person')
+                                    ->label('Narahubung')
+                                    ->maxLength(120)
+                                    ->placeholder('Herwin Trisaputra')
+                                    ->helperText('Nama orang yang dihubungi pembeli. Tampil di bagian Kontak dan di footer, di atas nomor telepon.'),
                                 TextInput::make('whatsapp_message')
                                     ->label('Pesan awal tombol WhatsApp')
                                     ->maxLength(300)

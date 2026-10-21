@@ -18,6 +18,9 @@
                 <p class="body-text" style="margin-top: var(--space-sm);">{{ $section['body'] }}</p>
             @endif
             <ul class="contact-direct">
+                @if ($settings['contactPerson'])
+                    <li>{{ $settings['contactPerson'] }}</li>
+                @endif
                 @if ($settings['whatsappUrl'])
                     <li><a href="{{ $settings['whatsappUrl'] }}" target="_blank" rel="noopener">{{ __('WhatsApp') }}: {{ $settings['whatsappNumber'] }}</a></li>
                 @endif
@@ -69,6 +72,12 @@
                     </select>
                     <p class="field-error" id="e-product">{{ $field('product') }}</p>
                 </div>
+            </div>
+            {{-- A fish that is not in the list: shown when "Other / multiple" is chosen (always shown without JavaScript). --}}
+            <div class="field field-other @if (old('product', request('product')) === 'Other / multiple') is-on @endif" id="field-other">
+                <label for="f-product-other">{{ $texts['form_product_other_detail'] }}</label>
+                <input id="f-product-other" name="product_other" type="text" maxlength="150" autocomplete="off" placeholder="{{ $texts['form_product_other_placeholder'] }}" value="{{ old('product_other') }}">
+                <p class="field-error" id="e-product-other"></p>
             </div>
             {{-- Filled by the inquiry list script (several products, one quote); hidden when the list is empty. --}}
             <div class="inquiry-picked" data-inquiry-picked hidden>

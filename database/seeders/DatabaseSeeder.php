@@ -19,7 +19,9 @@ class DatabaseSeeder extends Seeder
             PageSectionSeeder::class,
             CatalogSeeder::class,
             SeafoodCatalogSeeder::class,
+            CommoditySeeder::class,
             CompanySeeder::class,
+            CompanyProfileSeeder::class,
             PostSeeder::class,
         ]);
 

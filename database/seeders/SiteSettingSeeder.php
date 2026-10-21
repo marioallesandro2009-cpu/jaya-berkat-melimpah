@@ -33,9 +33,10 @@ class SiteSettingSeeder extends Seeder
                 ],
                 'cta_label' => ['en' => 'Request a Quote', 'id' => 'Minta Penawaran'],
                 // DUMMY contact details: replace before the site goes live.
-                'whatsapp_number' => config('site.whatsapp_number') ?: '+62 21 5551 2345',
+                'whatsapp_number' => config('site.whatsapp_number') ?: '+62 878-8822-3095',
+                'contact_person' => 'Herwin Trisaputra',
                 'email' => 'info@jbmelimpah.com',
-                'phone' => '+62 21 5551 2345',
+                'phone' => '+62 878-8822-3095',
                 'address' => "Jl. Perikanan Raya No. 10\nJakarta Utara 14440, Indonesia",
                 'seo_title' => [
                     'en' => 'PT Jaya Berkat Melimpah | Indonesian Fisheries & Seafood',

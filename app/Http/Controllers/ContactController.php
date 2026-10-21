@@ -41,6 +41,8 @@ class ContactController extends Controller
             'country' => $this->clean($data['country'] ?? null),
             'product_id' => $product?->id,
             'product_title' => $name,
+            // only meaningful when "Other / multiple" was chosen: the fish asked for, by Latin or English name
+            'product_other' => $name === 'Other / multiple' ? $this->clean($data['product_other'] ?? null) : null,
             'volume' => $this->clean($data['volume'] ?? null),
             'message' => $this->composeMessage($data['items'] ?? null, $data['message'] ?? null),
             'locale' => app()->getLocale(),

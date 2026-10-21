@@ -10,6 +10,9 @@
 | **{{ __('Company') }}** | {{ str_replace('|', '¦', (string) $lead->company) ?: '-' }} |
 | **{{ __('Country') }}** | {{ str_replace('|', '¦', (string) $lead->country) ?: '-' }} |
 | **{{ __('Product of interest') }}** | {{ str_replace('|', '¦', (string) $lead->product_title) ?: '-' }} |
+@if (filled($lead->product_other))
+| **{{ __('Fish type not listed (Latin or English name)') }}** | {{ str_replace('|', '¦', (string) $lead->product_other) }} |
+@endif
 | **{{ __('Estimated volume') }}** | {{ str_replace('|', '¦', (string) $lead->volume) ?: '-' }} |
 | **{{ __('Received') }}** | {{ $lead->created_at?->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB |
 | **{{ __('Language') }}** | {{ $localeName }} |

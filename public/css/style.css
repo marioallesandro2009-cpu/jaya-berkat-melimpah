@@ -1846,3 +1846,7 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
 :root { --sea-surface: #0d4863; --sea-surface-rgb: 13, 72, 99; }
 .sea-column { background: linear-gradient(180deg, var(--sea-surface) 0%, #0d4560 16%, #0c415b 42%, #0b3e57 72%, var(--sea-mid) 100%); }
 .sea-column::before { background: radial-gradient(66% 34% at 62% 14%, rgba(86, 190, 214, 0.1), rgba(86, 190, 214, 0) 100%); }
+
+/* the fish-not-listed field: shown only while "Other / multiple" is selected (always visible without JavaScript) */
+.js .field-other:not(.is-on) { display: none; }
+.field-other { margin-top: var(--space-xs); }

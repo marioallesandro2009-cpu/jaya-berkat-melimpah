@@ -26,6 +26,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property array<string, string|null>|null $footer_tagline
  * @property string|null $whatsapp_number
  * @property string|null $whatsapp_message
+ * @property string|null $contact_person
  * @property string|null $email
  * @property string|null $phone
  * @property string|null $address
@@ -49,6 +50,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
     'footer_tagline',
     'whatsapp_number',
     'whatsapp_message',
+    'contact_person',
     'email',
     'phone',
     'address',
@@ -128,6 +130,8 @@ class SiteSetting extends Model implements HasMedia, HasTranslatableFields
         'form_product' => 'Product of interest',
         'form_product_select' => 'Select a product',
         'form_product_other' => 'Other / multiple',
+        'form_product_other_detail' => 'Fish type not listed (Latin or English name)',
+        'form_product_other_placeholder' => 'e.g. Plectropomus leopardus or Coral Trout',
         'form_volume' => 'Estimated volume',
         'form_volume_placeholder' => 'e.g. 5 tons / month',
         'form_message' => 'Message',
@@ -236,6 +240,8 @@ class SiteSetting extends Model implements HasMedia, HasTranslatableFields
             'form_product' => 'Label Produk yang diminati',
             'form_product_select' => 'Pilihan awal produk',
             'form_product_other' => 'Pilihan "Lainnya"',
+            'form_product_other_detail' => 'Label kolom jenis ikan yang tidak ada di daftar',
+            'form_product_other_placeholder' => 'Contoh isian kolom jenis ikan lainnya',
             'form_volume' => 'Label Perkiraan volume',
             'form_volume_placeholder' => 'Contoh isian volume',
             'form_message' => 'Label Pesan',
@@ -444,6 +450,7 @@ class SiteSetting extends Model implements HasMedia, HasTranslatableFields
             'favicon' => MediaPresenter::favicon($this->getFirstMedia('favicon')),
             'whatsappUrl' => self::whatsappUrl($this->whatsapp_number),
             'whatsappNumber' => $this->whatsapp_number,
+            'contactPerson' => $this->contact_person,
             // wa.me link with the greeting already typed in (the floating button); the admin can change the text
             'whatsappChatUrl' => self::whatsappUrl($this->whatsapp_number, filled($this->whatsapp_message) ? $this->whatsapp_message : __('Hello, I would like to ask about your seafood products.')),
             'email' => $this->email,

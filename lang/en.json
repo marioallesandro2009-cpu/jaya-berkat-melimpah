@@ -162,5 +162,7 @@
     "More details (optional)": "More details (optional)",
     "Surface": "Surface",
     "Sunlit water": "Sunlit water",
-    "Deep sea": "Deep sea"
+    "Deep sea": "Deep sea",
+    "Fish type not listed (Latin or English name)": "Fish type not listed (Latin or English name)",
+    "e.g. Plectropomus leopardus or Coral Trout": "e.g. Plectropomus leopardus or Coral Trout"
 }

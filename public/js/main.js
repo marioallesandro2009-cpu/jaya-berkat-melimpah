@@ -270,7 +270,7 @@
       var sel = $('#f-product');
       if (sel && list.length) {
         var want = list.length === 1 ? list[0].name : 'Other / multiple';
-        if ($('option[value="' + want.replace(/"/g, '\\"') + '"]', sel)) sel.value = want;
+        if ($('option[value="' + want.replace(/"/g, '\\"') + '"]', sel)) { sel.value = want; sel.dispatchEvent(new Event('change')); }
       }
     }
   }
@@ -311,6 +311,16 @@
     if (more && isMobile() && !$('[aria-invalid]', more) && !$$('input, textarea', more).some(function (f) { return f.value; })) more.open = false;
     var status = $('#form-status');
     var submit = $('button[type="submit"]', form);
+
+    // "Other / multiple": ask for the fish by Latin or English name (the field is always visible without JavaScript)
+    var otherBox = $('#field-other', form), productSel = $('#f-product', form);
+    function syncOther(e) {
+      if (!otherBox || !productSel) return;
+      var on = productSel.value === 'Other / multiple';
+      otherBox.classList.toggle('is-on', on);
+      if (on && e && e.isTrusted) { var i = $('input', otherBox); if (i) i.focus(); }
+    }
+    if (productSel) { productSel.addEventListener('change', syncOther); syncOther(); }
 
     // product links in the catalogue pre-select the product
     $$('[data-product]').forEach(function (a) {

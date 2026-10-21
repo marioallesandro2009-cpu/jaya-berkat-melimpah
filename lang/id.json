@@ -162,5 +162,7 @@
     "More details (optional)": "Detail tambahan (opsional)",
     "Surface": "Permukaan",
     "Sunlit water": "Perairan terang",
-    "Deep sea": "Laut dalam"
+    "Deep sea": "Laut dalam",
+    "Fish type not listed (Latin or English name)": "Jenis ikan yang tidak ada di daftar (nama Latin atau Inggris)",
+    "e.g. Plectropomus leopardus or Coral Trout": "Contoh: Plectropomus leopardus atau Coral Trout"
 }

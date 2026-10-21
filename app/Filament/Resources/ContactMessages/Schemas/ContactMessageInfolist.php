@@ -21,6 +21,7 @@ class ContactMessageInfolist
                     TextEntry::make('company')->label('Perusahaan')->default('-'),
                     TextEntry::make('country')->label('Negara')->default('-'),
                     TextEntry::make('product_title')->label('Produk diminati')->default('-'),
+                    TextEntry::make('product_other')->label('Jenis ikan lainnya (nama Latin / Inggris)')->default('-'),
                     TextEntry::make('volume')->label('Perkiraan volume')->default('-'),
                     TextEntry::make('locale')->label('Bahasa asal')->formatStateUsing(fn (string $state): string => strtoupper($state)),
                 ]),

@@ -16,14 +16,15 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 beforeEach(fn () => seedSite());
 
 it('seeds a consistent seafood catalogue', function () {
-    expect(ProductCategory::count())->toBe(7)
-        ->and(Species::count())->toBe(9)
+    // the 31 sample products of 7 sample categories, plus the real brochure products (see CommodityTest)
+    expect(ProductCategory::count())->toBe(11)
+        ->and(Species::count())->toBe(24)
         ->and(Cut::count())->toBe(17)
         ->and(ProcessingMethod::count())->toBe(8)
-        ->and(Product::count())->toBe(31);
+        ->and(Product::count())->toBe(48)->and(Product::query()->where('is_sample', true)->count())->toBe(31);
 
     // every product belongs to a category, species and cut, and the cut is sold for that species
-    foreach (Product::query()->with('species')->get() as $product) {
+    foreach (Product::query()->where('is_sample', true)->with('species')->get() as $product) {
         expect($product->species_id)->not->toBeNull()->and($product->cut_id)->not->toBeNull()
             ->and($product->category_id)->toBe($product->species->category_id)
             ->and(DB::table('cut_species')->where(['species_id' => $product->species_id, 'cut_id' => $product->cut_id, 'available_as_product' => 1])->exists())->toBeTrue()
@@ -34,7 +35,7 @@ it('seeds a consistent seafood catalogue', function () {
     }
 
     expect(Product::query()->distinct()->count('product_code'))->toBe(31)
-        ->and(Product::query()->distinct()->count('slug'))->toBe(31)
+        ->and(Product::query()->distinct()->count('slug'))->toBe(48)
         // a cut that exists for a species without being sold has no product
         ->and(DB::table('cut_species')->where('available_as_product', 0)->count())->toBeGreaterThan(0)
         ->and(Product::query()->whereHas('cut', fn ($q) => $q->where('slug', 'otoro'))->whereHas('species', fn ($q) => $q->where('slug', 'yellowfin-tuna'))->exists())->toBeFalse();
@@ -56,7 +57,7 @@ it('is safe to run the catalogue seeder again and leaves rows edited in the admi
 
     $this->seed(SeafoodCatalogSeeder::class);
 
-    expect(Product::count())->toBe(31)->and(Species::count())->toBe(9)->and(Cut::count())->toBe(17)
+    expect(Product::count())->toBe(48)->and(Species::count())->toBe(24)->and(Cut::count())->toBe(17)
         ->and(DB::table('processing_method_product')->count())->toBe(96)
         ->and(Product::query()->where('product_code', 'YFT-LOIN-001')->value('color'))->toBe('edited in the admin');
 });
@@ -88,13 +89,13 @@ it('serves species pages and filters the catalogue', function () {
         return array_map(fn (string $name): string => trim(strip_tags($name)), $m[1]);
     };
 
-    expect($names($this->get('/products')->getContent()))->toHaveCount(31)
-        ->and($names($this->get('/products?species=yellowfin-tuna')->getContent()))->toHaveCount(6)
+    expect($names($this->get('/products')->getContent()))->toHaveCount(48)
+        ->and($names($this->get('/products?species=yellowfin-tuna')->getContent()))->toHaveCount(7)
         ->and($names($this->get('/products?cut=saku')->getContent()))->toHaveCount(7)
         ->and($names($this->get('/products?storage=fresh')->getContent()))->toHaveCount(7)
         ->and($names($this->get('/products?cut=saku&storage=super_frozen')->getContent()))->toHaveCount(3)
         // odd values never break the page and just show everything
-        ->and($names($this->get('/products?species[]=x&cut=%00&grade=nope')->getContent()))->toHaveCount(31);
+        ->and($names($this->get('/products?species[]=x&cut=%00&grade=nope')->getContent()))->toHaveCount(48);
 });
 
 it('accepts an inquiry list and keeps it in the lead message', function () {
@@ -112,7 +113,7 @@ it('accepts an inquiry list and keeps it in the lead message', function () {
 });
 
 it('has category pages, a search box and a compact view', function () {
-    $this->get('/products/tuna')->assertOk()->assertSee('Yellowfin Tuna')->assertSee('Bluefin Tuna')->assertSee('Bigeye Tuna')->assertSee('15 products');
+    $this->get('/products/tuna')->assertOk()->assertSee('Yellowfin Tuna')->assertSee('Bluefin Tuna')->assertSee('Bigeye Tuna')->assertSee('17 products');
     $this->get('/id/produk/salmon')->assertOk()->assertSee('Atlantic Salmon');
     // a product page with the same slug wins over a category page; unknown slugs are 404
     $this->get('/products/yellowfin-tuna-loin')->assertOk()->assertSee('Specifications');
