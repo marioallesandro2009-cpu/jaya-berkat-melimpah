@@ -2,7 +2,7 @@
      or the fish drawing when none is uploaded, floating gently inside two slow ripples. Decorative (aria-hidden); the
      animation is transform/opacity only, so it costs the compositor, not the main thread. CSS: "Brand mark". --}}
 @props(['settings', 'id' => 'bm'])
-@php $logo = $settings['logo'] ?? null; @endphp
+@php $logo = $settings['logoIcon'] ?? $settings['logo'] ?? null; @endphp
 <div {{ $attributes->class(['brand-mark']) }} aria-hidden="true">
     <span class="brand-mark-ring"></span>
     <span class="brand-mark-ring brand-mark-ring--b"></span>

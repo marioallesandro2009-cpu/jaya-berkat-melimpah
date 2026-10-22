@@ -1,0 +1,89 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\PageSection;
+use App\Models\SiteSetting;
+use Illuminate\Database\Seeder;
+use Spatie\MediaLibrary\HasMedia;
+
+/**
+ * The company's own brand files: the full logo, the square emblem, the favicon (the emblem on white) and the
+ * brand motion-graphic video and the 60-second film (with its poster), from database/seeders/images (logo-full.webp, logo-mark.webp, favicon-brand.webp,
+ * brand-film.mp4), and the home page block that plays the video.
+ *
+ * Safe to run again, also in production (deploy.sh does):
+ *  - the logo and the favicon replace the old demo ones only while the file in the admin is still byte-for-byte the
+ *    demo file (logo.png, favicon.png); one uploaded in the admin is never replaced;
+ *  - the emblem and the video are only added where nothing has been uploaded;
+ *  - the "brandfilm" (after "quality") and "adfilm" (after "chain") blocks are created once (their place is then up to the admin).
+ */
+class BrandSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $settings = SiteSetting::current();
+
+        $this->replaceDemo($settings, 'logo', 'logo.png', 'logo-full.webp');
+        $this->replaceDemo($settings, 'favicon', 'favicon.png', 'favicon-brand.webp');
+        $this->addIfEmpty($settings, 'logo_icon', 'logo-mark.webp');
+        $this->addIfEmpty($settings, 'ad_video_poster', 'ad-film-poster.webp');
+
+        // the videos are large: the test suite leaves them out unless a test asks for them (config site.seed_videos)
+        if (config('site.seed_videos', true)) {
+            $this->addIfEmpty($settings, 'brand_video', 'brand-film.mp4');
+            $this->addIfEmpty($settings, 'ad_video', 'ad-film.mp4');
+        }
+
+        $this->block('brandfilm', 'quality');
+        $this->block('adfilm', 'chain');
+
+        $settings->touch();
+    }
+
+    private function path(string $file): string
+    {
+        return database_path("seeders/images/{$file}");
+    }
+
+    private function addIfEmpty(HasMedia $model, string $collection, string $file): void
+    {
+        if ($model->getMedia($collection)->isEmpty() && is_file($this->path($file))) {
+            $model->addMedia($this->path($file))->preservingOriginal()->toMediaCollection($collection);
+        }
+    }
+
+    /** Replaces the media only when it is still the unchanged demo file. */
+    private function replaceDemo(HasMedia $model, string $collection, string $demoFile, string $newFile): void
+    {
+        $current = $model->getFirstMedia($collection);
+
+        if ($current && (! is_file($this->path($demoFile)) || ! is_file($current->getPath()) || md5_file($current->getPath()) !== md5_file($this->path($demoFile)))) {
+            return;     // uploaded in the admin: keep it
+        }
+
+        if (! is_file($this->path($newFile))) {
+            return;
+        }
+
+        $current?->delete();
+        $model->addMedia($this->path($newFile))->preservingOriginal()->toMediaCollection($collection);
+    }
+
+    /** A home block that shows a video: created once, right after the block `$after`; the later blocks move down one place. */
+    private function block(string $key, string $after): void
+    {
+        if (PageSection::query()->where('key', $key)->exists()) {
+            return;
+        }
+
+        $anchor = PageSection::query()->where('key', $after)->value('sort_order');
+        $order = $anchor === null ? ((int) PageSection::query()->where('page', 'home')->max('sort_order')) + 1 : (int) $anchor + 1;
+
+        if ($anchor !== null) {
+            PageSection::query()->where('page', 'home')->where('sort_order', '>=', $order)->increment('sort_order');
+        }
+
+        (new PageSection(['key' => $key, 'page' => 'home', 'sort_order' => $order, 'is_active' => true]))->save();
+    }
+}

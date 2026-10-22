@@ -189,8 +189,10 @@ class ManageSiteSettings extends Page
                                     ->maxLength(60)),
                             ]),
                             Grid::make(2)->schema([
-                                self::logoUpload('logo', 'Logo')
-                                    ->helperText('PNG/WebP transparan, tinggi ideal minimal 120 px. Tampil di navbar (latar gelap) dan footer. Logo yang bagus untuk latar gelap = versi putih/terang.'),
+                                self::logoUpload('logo', 'Logo lengkap (dengan tulisan)')
+                                    ->helperText('PNG/WebP transparan, lebar ideal 600-1000 px. Tampil di navbar dan footer. Di latar gelap logo otomatis dijadikan versi putih (jadi satu file saja cukup); di latar terang tetap berwarna. Logo persegi tanpa tulisan: nama perusahaan ditulis di sebelahnya.'),
+                                self::logoUpload('logo_icon', 'Ikon logo (persegi, tanpa tulisan)')
+                                    ->helperText('PNG/WebP transparan, ideal 500 x 500 px. Dipakai sebagai hiasan di bagian cerita beranda (otomatis putih di latar gelap). Kosong = logo lengkap yang dipakai.'),
                                 ImageUpload::limitDimensions(SpatieMediaLibraryFileUpload::make('favicon'), '512 x 512 px')
                                     ->label('Favicon')
                                     ->collection('favicon')
@@ -198,6 +200,27 @@ class ManageSiteSettings extends Page
                                     ->maxSize(1024)
                                     ->helperText('PNG/WebP persegi 512 x 512 px, atau ICO. Maks. 1 MB. PNG dan ICO juga memperbarui favicon.ico (16/32/48 px).'),
                             ]),
+                            SpatieMediaLibraryFileUpload::make('brand_video')
+                                ->label('Video motion graphic (opsional)')
+                                ->collection('brand_video')
+                                ->acceptedFileTypes(SiteSetting::VIDEO_MIMES)
+                                ->maxSize(8192)
+                                ->columnSpanFull()
+                                ->helperText('MP4 atau WebM, maks. 8 MB (batas unggah hosting). Tampil di beranda di bawah bagian Mutu, memutar sekali saat terlihat. Latar putih paling cocok. Kosong = bagian ini tidak tampil. Bisa juga disembunyikan atau dipindah di Blok Halaman.'),
+                            SpatieMediaLibraryFileUpload::make('ad_video')
+                                ->label('Video iklan / profil (opsional)')
+                                ->collection('ad_video')
+                                ->acceptedFileTypes(SiteSetting::VIDEO_MIMES)
+                                ->maxSize(8192)
+                                ->columnSpanFull()
+                                ->helperText('MP4 (H.264) atau WebM, maks. 8 MB (batas unggah hosting; video 1 menit 720p sekitar 7 MB). Tampil di beranda di bagian Perjalanan sebagai gambar sampul dengan tombol putar: videonya baru diunduh saat pengunjung menekan putar, jadi tidak memperlambat halaman. Kosong = bagian ini tidak tampil. Untuk mematikannya sementara tanpa menghapus video: Blok Halaman > "Video iklan" > matikan "Tampilkan blok ini".'),
+                            ImageUpload::limitDimensions(SpatieMediaLibraryFileUpload::make('ad_video_poster'), '1280 x 720 px')
+                                ->label('Gambar sampul video iklan (opsional)')
+                                ->collection('ad_video_poster')
+                                ->acceptedFileTypes(SiteSetting::IMAGE_MIMES)
+                                ->maxSize(2048)
+                                ->columnSpanFull()
+                                ->helperText('Gambar 16:9 yang tampil sebelum video diputar. Kosong = latar biru laut polos.'),
                         ]),
                     Tab::make('Kontak')
                         ->icon(Heroicon::OutlinedEnvelope)

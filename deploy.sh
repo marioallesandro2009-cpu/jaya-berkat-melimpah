@@ -98,6 +98,9 @@ $ARTISAN db:seed --class=RetireSampleCatalogSeeder --force
 step "Profil perusahaan (CompanyProfileSeeder: pimpinan, sejarah, kontak; hanya mengganti data contoh)"
 $ARTISAN db:seed --class=CompanyProfileSeeder --force
 
+step "Merek (BrandSeeder: logo, ikon, favicon, video; tidak menimpa unggahan admin)"
+$ARTISAN db:seed --class=BrandSeeder --force
+
 step "Symlink public/storage"
 # Plain shell "ln -s", not "artisan storage:link": some hosts (shared hosting) disable PHP's symlink()
 # and exec(), and storage:link then fails with "Call to undefined function exec()".

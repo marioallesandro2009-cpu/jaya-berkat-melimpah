@@ -753,6 +753,11 @@ main, .footer { animation: pageIn 500ms var(--ease-editorial) backwards; }
 .closing .cta-block { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-lg); flex-wrap: wrap; text-align: left; }
 .closing .cta-block h2 { font-size: clamp(2rem, 4.4vw, 3.6rem); max-width: 22ch; }
 .closing .btn { margin-top: 0; flex: none; }
+/* white closing band: contrasts with the dark section above and the footer below */
+.section--secondary.closing { background: #fff; color: var(--ink); border-top: 1px solid rgba(var(--deep-ocean-rgb), 0.08); }
+.closing .cta-block h2, .closing .cta-block h2.on-dark { color: var(--deep-ocean); }
+.closing .btn, .closing .btn--primary { background: var(--deep-ocean); color: var(--paper); border-color: var(--deep-ocean); }
+.closing .btn:hover, .closing .btn--primary:hover { background: var(--sea-surface); border-color: var(--sea-surface); color: var(--paper); }
 
 /* ==========================================================================
    Responsive
@@ -1850,3 +1855,32 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
 /* the fish-not-listed field: shown only while "Other / multiple" is selected (always visible without JavaScript) */
 .js .field-other:not(.is-on) { display: none; }
 .field-other { margin-top: var(--space-xs); }
+
+/* ==========================================================================
+   Logos: one transparent file per logo; on a dark surface it is shown as its white version (a filter, so a single
+   upload serves both), on a light one it keeps its colours. The brand video section is white.
+   ========================================================================== */
+.mark--on-dark, .footer-wordmark img, .brand-mark img { filter: brightness(0) invert(1); }
+.mark--wide { width: auto; height: 56px; max-width: min(260px, 56vw); }
+.nav.is-scrolled .mark--wide { transform: scale(0.92); transform-origin: left center; }
+.footer-wordmark img.is-wide { width: auto; height: 64px; max-width: 100%; }
+.brandfilm { padding-top: clamp(3rem, 6vw, 5rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
+.brandfilm-head { max-width: 40rem; margin: 0 auto var(--space-md); text-align: center; }
+.brandfilm-frame { max-width: 880px; margin: 0 auto; background: #fff; cursor: pointer; }
+.brandfilm-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #fff; }
+
+/* The film (ui: blocks/home/adfilm.blade.php): a poster with a play button; the player replaces it on click */
+.adfilm { padding-top: clamp(3.5rem, 7vw, 6rem); padding-bottom: clamp(3.5rem, 7vw, 6rem); }
+.adfilm-head { max-width: 40rem; margin: 0 auto var(--space-md); text-align: center; }
+.adfilm-frame { position: relative; max-width: 1040px; margin: 0 auto; aspect-ratio: 16 / 9; overflow: hidden; background: linear-gradient(180deg, #0d4560, #082a3b 60%, #071a21); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
+.adfilm-play { position: absolute; inset: 0; display: block; color: #fff; text-decoration: none; }
+.adfilm-play img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 900ms var(--ease-editorial), opacity 400ms ease; }
+.adfilm-play::after { content: ''; position: absolute; inset: 0; background: radial-gradient(closest-side at 50% 50%, rgba(7, 26, 33, 0.12), rgba(7, 26, 33, 0.5)); }
+.adfilm-btn { position: absolute; left: 50%; top: 50%; z-index: 1; width: 88px; height: 88px; margin: -44px 0 0 -44px; display: grid; place-items: center; border-radius: 50%; color: var(--deep-ocean); background: rgba(255, 255, 255, 0.94); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); transition: transform 300ms var(--ease-editorial); }
+.adfilm-btn svg { margin-left: 4px; }
+.adfilm-label { position: absolute; left: 1.4rem; bottom: 1.2rem; z-index: 1; font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55); }
+.adfilm-label small { margin-left: 0.6rem; opacity: 0.7; letter-spacing: 0.06em; }
+.adfilm-play:hover .adfilm-btn, .adfilm-play:focus-visible .adfilm-btn { transform: scale(1.08); }
+.adfilm-play:hover img { transform: scale(1.025); }
+.adfilm-frame video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }
+@media (max-width: 720px) { .adfilm-btn { width: 68px; height: 68px; margin: -34px 0 0 -34px; } .adfilm-label { left: 1rem; bottom: 0.8rem; font-size: 0.72rem; } }

@@ -15,5 +15,8 @@ abstract class TestCase extends BaseTestCase
 
         // Seeded photos are downscaled copies (same names): full-size WebP conversions are slow.
         config(['site.seed_image_max_width' => 480]);
+
+        // The brand videos (7 MB) are not copied into every test's storage: the tests about them switch this on.
+        config(['site.seed_videos' => false]);
     }
 }

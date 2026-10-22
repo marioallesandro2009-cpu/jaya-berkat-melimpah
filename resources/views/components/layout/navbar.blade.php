@@ -14,10 +14,15 @@
 <header class="nav">
     <div class="wrap nav-inner">
         <a href="{{ Locales::path(Locales::current()) }}" class="nav-mark" aria-label="{{ $settings['companyName'] }}">
-            @if ($logo = $settings['logo'])
-                <img src="{{ $logo['url'] }}" alt="" width="{{ $logo['width'] ?: 40 }}" height="{{ $logo['height'] ?: 40 }}" class="mark">
+            @php($logo = $settings['logo'])
+            {{-- a wide logo already carries the name: then the text next to it is left out --}}
+            @php($wide = $logo && $logo['height'] > 0 && $logo['width'] / $logo['height'] > 1.8)
+            @if ($logo)
+                <img src="{{ $logo['url'] }}" alt="" width="{{ $logo['width'] ?: 40 }}" height="{{ $logo['height'] ?: 40 }}" class="mark mark--on-dark{{ $wide ? ' mark--wide' : '' }}">
             @endif
-            <span class="wordmark">{{ $settings['companyName'] }}</span>
+            @unless ($wide)
+                <span class="wordmark">{{ $settings['companyName'] }}</span>
+            @endunless
         </a>
         <nav aria-label="{{ $settings['texts']['nav_primary'] }}">
             <button class="nav-toggle" type="button" aria-label="{{ $settings['texts']['menu_open'] }}" data-label-open="{{ $settings['texts']['menu_open'] }}" data-label-close="{{ $settings['texts']['menu_close'] }}" aria-expanded="false" aria-controls="nav-links"><span></span></button>

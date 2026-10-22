@@ -47,6 +47,37 @@
     window.addEventListener('resize', function () { if (window.innerWidth > 1100) setMenu(false); });
   }
 
+  /* ---------- Film (optional section): the video file is requested only when play is pressed; it pauses when scrolled away ---------- */
+  $$('[data-adfilm]').forEach(function (box) {
+    var link = $('.adfilm-play', box);
+    if (!link) return;
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      var v = document.createElement('video');
+      v.controls = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
+      if (box.getAttribute('data-poster')) v.poster = box.getAttribute('data-poster');
+      var s = document.createElement('source');
+      s.src = box.getAttribute('data-src'); s.type = box.getAttribute('data-type') || 'video/mp4';
+      v.appendChild(s);
+      box.classList.add('is-playing');
+      box.replaceChildren(v);
+      v.focus({ preventScroll: true });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) { if (!entries[0].isIntersecting && !v.paused) v.pause(); }, { threshold: 0.15 }).observe(v);
+      }
+    });
+  });
+
+  /* ---------- Brand video (optional section): plays once when it is on screen; click replays ---------- */
+  $$('video[data-brandfilm]').forEach(function (v) {
+    if (reduced || !('IntersectionObserver' in window)) { v.controls = true; return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { v.play().catch(function () { v.controls = true; }); io.disconnect(); }
+    }, { threshold: 0.55 });
+    io.observe(v);
+    v.addEventListener('click', function () { v.currentTime = 0; v.play().catch(function () {}); });
+  });
+
   /* ---------- Scroll reveal (once) ---------- */
   $$('[data-stagger]').forEach(function (group) {
     $$(':scope > *', group).slice(0, 6).forEach(function (el, i) {

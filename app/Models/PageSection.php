@@ -61,6 +61,8 @@ class PageSection extends Model implements HasMedia, HasTranslatableFields
         'statement' => 'Beranda: Pernyataan + angka',
         'origin' => 'Beranda: Asal (foto penuh)',
         'quality' => 'Beranda: Mutu',
+        'brandfilm' => 'Beranda: Video merek (tampil jika video diunggah)',
+        'adfilm' => 'Beranda: Video iklan (tampil jika video diunggah)',
         'products' => 'Beranda: Produk (pengantar)',
         'chain' => 'Beranda: Perjalanan (pengantar)',
         'sustainability' => 'Beranda: Keberlanjutan',
@@ -89,7 +91,7 @@ class PageSection extends Model implements HasMedia, HasTranslatableFields
      * @var array<string, list<string>>
      */
     public const FLOW = [
-        self::HOME => ['statement', 'origin', 'quality', 'products', 'chain', 'sustainability', 'markets', 'partners', 'locations', 'faq', 'news'],
+        self::HOME => ['statement', 'origin', 'quality', 'brandfilm', 'products', 'chain', 'adfilm', 'sustainability', 'markets', 'partners', 'locations', 'faq', 'news'],
         self::COMPANY => ['company_overview', 'company_history', 'company_vision', 'company_values', 'company_leadership', 'company_operations', 'company_facilities', 'company_certifications'],
     ];
 

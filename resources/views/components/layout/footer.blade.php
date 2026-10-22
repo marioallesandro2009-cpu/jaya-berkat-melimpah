@@ -15,11 +15,15 @@
     <div class="wrap">
         <div class="footer-top">
             <div class="footer-col">
+                @php($logo = $settings['logo'])
+                @php($wide = $logo && $logo['height'] > 0 && $logo['width'] / $logo['height'] > 1.8)
                 <div class="footer-wordmark">
-                    @if ($logo = $settings['logo'])
-                        <img src="{{ $logo['url'] }}" alt="" width="{{ $logo['width'] ?: 36 }}" height="{{ $logo['height'] ?: 36 }}" loading="lazy">
+                    @if ($logo)
+                        <img src="{{ $logo['url'] }}" alt="{{ $wide ? $settings['companyName'] : '' }}" width="{{ $logo['width'] ?: 36 }}" height="{{ $logo['height'] ?: 36 }}" loading="lazy"@if ($wide) class="is-wide"@endif>
                     @endif
-                    {{ $settings['companyName'] }}
+                    @unless ($wide)
+                        {{ $settings['companyName'] }}
+                    @endunless
                 </div>
                 @if ($settings['footerTagline'])
                     <p class="footer-tagline">{{ $settings['footerTagline'] }}</p>

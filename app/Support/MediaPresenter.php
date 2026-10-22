@@ -153,7 +153,7 @@ final class MediaPresenter
     /**
      * @return array{0: int, 1: int}
      */
-    private static function originalDimensions(Media $media): array
+    public static function originalDimensions(Media $media): array
     {
         if ($media->hasCustomProperty('width')) {
             return [(int) $media->getCustomProperty('width'), (int) $media->getCustomProperty('height')];

@@ -131,3 +131,11 @@ Photographs of the species (not of these exact packs: the product pages mark the
 | `p-sweetlip` | Gaterin noir (Plectorhinchus gibbosus) (Ifremer 00762-87354).jpg | Hugues Evano (IFREMER, Délégation océan Indien (DOI), Département Ressources Biologiques et Environnement (RBE | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Gaterin_noir_(Plectorhinchus_gibbosus)_(Ifremer_00762-87354).jpg |
 | `p-parrotfish` | Perroquet barbe bleue (Scarus ghobban) (Ifremer 00762-87435).jpg | Jerome Huet (IFREMER, Délégation océan Indien (DOI), Département Ressources Biologiques et Environnement (RBE) | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Perroquet_barbe_bleue_(Scarus_ghobban)_(Ifremer_00762-87435).jpg |
 | `p-skipjack-tuna` | Katsuwonus pelamis Cyprus.jpg | Jo Langeneck | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Katsuwonus_pelamis_Cyprus.jpg |
+
+## Brand logos and videos
+
+Supplied by the company (own work, no third-party licence): `logo-full.webp` (full logo with the name), `logo-mark.webp` (square emblem), `favicon-brand.webp`
+(the emblem on white), `brand-film.mp4` (8 s logo reveal) and `ad-film.mp4` (the 60 s company film) with `ad-film-poster.webp` (a frame of it), all in
+`database/seeders/images/`. The logos were made transparent (white removed) and shrunk for the web; the film was re-encoded from 1920x1080 / 44 MB to
+1280x720 / 6.7 MB (H.264 + AAC, fast-start) so that it fits the 8 MB upload limit of the hosting.
+The film shows the shrimp varieties (Black Tiger, sea-caught) that are not in the website catalogue: cut or re-edit it if they should not appear.

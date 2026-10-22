@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             CatalogSeeder::class,
             SeafoodCatalogSeeder::class,
             CommoditySeeder::class,
+            BrandSeeder::class,
             CompanySeeder::class,
             CompanyProfileSeeder::class,
             PostSeeder::class,

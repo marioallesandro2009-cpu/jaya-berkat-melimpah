@@ -90,6 +90,9 @@ class SiteSetting extends Model implements HasMedia, HasTranslatableFields
 
     public const LOGO_MIMES = ['image/png', 'image/webp', 'image/jpeg'];
 
+    /** The optional brand video (motion graphic) of the home page. */
+    public const VIDEO_MIMES = ['video/mp4', 'video/webm'];
+
     public const FAVICON_MIMES = ['image/png', 'image/webp', 'image/x-icon', 'image/vnd.microsoft.icon'];
 
     /**
@@ -355,6 +358,10 @@ class SiteSetting extends Model implements HasMedia, HasTranslatableFields
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('logo')->singleFile()->acceptsMimeTypes(self::LOGO_MIMES);
+        $this->addMediaCollection('logo_icon')->singleFile()->acceptsMimeTypes(self::LOGO_MIMES);
+        $this->addMediaCollection('brand_video')->singleFile()->acceptsMimeTypes(self::VIDEO_MIMES);
+        $this->addMediaCollection('ad_video')->singleFile()->acceptsMimeTypes(self::VIDEO_MIMES);
+        $this->addMediaCollection('ad_video_poster')->singleFile()->acceptsMimeTypes(self::IMAGE_MIMES);
         $this->addMediaCollection('favicon')->singleFile()->acceptsMimeTypes(self::FAVICON_MIMES);
         $this->addMediaCollection('og_image')->singleFile()->acceptsMimeTypes(self::IMAGE_MIMES);
     }
@@ -433,6 +440,10 @@ class SiteSetting extends Model implements HasMedia, HasTranslatableFields
     public function toFrontend(): array
     {
         $logo = $this->getFirstMedia('logo');
+        $logoIcon = $this->getFirstMedia('logo_icon');
+        $video = $this->getFirstMedia('brand_video');
+        $adVideo = $this->getFirstMedia('ad_video');
+        $adPoster = $this->getFirstMedia('ad_video_poster');
         $ogImage = $this->getFirstMedia('og_image');
 
         return [
@@ -446,7 +457,12 @@ class SiteSetting extends Model implements HasMedia, HasTranslatableFields
             'cssVariables' => $this->cssVariables(),
             'heroSlideDuration' => max(3, (int) $this->hero_slide_duration),
             'heroMode' => array_key_exists((string) $this->hero_mode, self::HERO_MODES) ? $this->hero_mode : 'auto',
-            'logo' => $logo ? ['url' => $logo->getUrl(), 'width' => (int) $logo->getCustomProperty('width'), 'height' => (int) $logo->getCustomProperty('height')] : null,
+            // the full logo (with the name) and the square emblem; real pixel size, so the navbar can tell a wide wordmark from a square mark
+            'logo' => $this->logoPayload($logo),
+            'logoIcon' => $this->logoPayload($logoIcon),
+            'brandVideo' => $video ? ['url' => $video->getUrl(), 'mime' => (string) $video->mime_type] : null,
+            // the long film: nothing is downloaded until a visitor presses play (only the small poster is)
+            'adVideo' => $adVideo ? ['url' => $adVideo->getUrl(), 'mime' => (string) $adVideo->mime_type, 'poster' => $adPoster?->getUrl(), 'megabytes' => round($adVideo->size / 1048576, 1)] : null,
             'favicon' => MediaPresenter::favicon($this->getFirstMedia('favicon')),
             'whatsappUrl' => self::whatsappUrl($this->whatsapp_number),
             'whatsappNumber' => $this->whatsapp_number,
@@ -545,6 +561,20 @@ class SiteSetting extends Model implements HasMedia, HasTranslatableFields
     /**
      * wa.me link from a local ("0812...") or international ("+62 812...") number.
      */
+    /**
+     * @return array{url: string, width: int, height: int}|null
+     */
+    private function logoPayload(?Media $media): ?array
+    {
+        if (! $media) {
+            return null;
+        }
+
+        [$width, $height] = MediaPresenter::originalDimensions($media);
+
+        return ['url' => $media->getUrl(), 'width' => $width, 'height' => $height];
+    }
+
     public static function whatsappUrl(?string $number, ?string $text = null): ?string
     {
         $digits = preg_replace('/\D+/', '', (string) $number) ?: '';
