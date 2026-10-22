@@ -239,7 +239,7 @@ it('manages product categories in the admin and filters the all-products page', 
     $this->get('/products')->assertOk()->assertSee('Deep sea')->assertSee('?category=deep-sea', false);
     // the catalogue rows list only the filtered products ("what we supply" below always lists every species)
     $shoal = function (string $html): array {
-        preg_match_all('/class="prow-name">(.*?)<\/h4>/s', $html, $names);
+        preg_match_all('/class="prow-name">(.*?)<\/h[34]>/s', $html, $names);
 
         return array_map(fn (string $name): string => trim(strip_tags($name)), $names[1]);
     };

@@ -203,7 +203,7 @@
                     @endif
                     <ul class="plist" data-stagger>
                         @foreach ($group['products'] as $product)
-                            <x-catalog.row :product="$product" :texts="$texts" />
+                            <x-catalog.row :product="$product" :texts="$texts" :heading="$group['category'] ? 'h4' : 'h3'" />
                         @endforeach
                     </ul>
                 </div>

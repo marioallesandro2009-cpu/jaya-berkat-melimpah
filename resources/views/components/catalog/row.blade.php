@@ -1,6 +1,7 @@
 {{-- One product as a row of the compact catalogue (also used on species pages): small photo, name, species,
-     the three facts a buyer compares (cut, storage, grade) and the actions. --}}
-@props(['product', 'texts'])
+     the three facts a buyer compares (cut, storage, grade) and the actions. The name is a heading one level
+     below the title of its list ($heading: h3 under an h2, h4 under a category h3). --}}
+@props(['product', 'texts', 'heading' => 'h3'])
 <li class="prow" data-inquiry-item data-name="{{ $product['value'] }}" data-code="{{ $product['code'] }}" data-search="{{ \Illuminate\Support\Str::lower(implode(' ', array_filter([$product['name'], $product['code'], $product['species']['name'] ?? null, $product['species']['scientific'] ?? null, $product['cut'], $product['category']['name'] ?? null]))) }}">
     <a class="prow-thumb" @if ($product['url']) href="{{ $product['url'] }}" @endif tabindex="-1" aria-hidden="true">
         @if ($product['image'])
@@ -13,13 +14,13 @@
         @if ($product['code'])
             <span class="prow-code">{{ $product['code'] }}</span>
         @endif
-        <h4 class="prow-name">
+        <{{ $heading }} class="prow-name">
             @if ($product['url'])
                 <a href="{{ $product['url'] }}">{{ $product['name'] }}</a>
             @else
                 {{ $product['name'] }}
             @endif
-        </h4>
+        </{{ $heading }}>
         @if ($product['species'])
             <a class="prow-species" href="{{ $product['species']['url'] }}">{{ $product['species']['name'] }}@if ($product['species']['scientific']) <em>{{ $product['species']['scientific'] }}</em>@endif</a>
         @endif

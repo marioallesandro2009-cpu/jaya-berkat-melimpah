@@ -84,7 +84,7 @@ it('serves species pages and filters the catalogue', function () {
     $this->get('/sitemap.xml')->assertSee('/products/tuna/yellowfin-tuna', false)->assertSee('/id/produk/tuna/yellowfin-tuna', false);
 
     $names = function (string $html): array {
-        preg_match_all('/class="prow-name">(.*?)<\/h4>/s', $html, $m);
+        preg_match_all('/class="prow-name">(.*?)<\/h[34]>/s', $html, $m);
 
         return array_map(fn (string $name): string => trim(strip_tags($name)), $m[1]);
     };
@@ -121,7 +121,7 @@ it('has category pages, a search box and a compact view', function () {
     $this->get('/sitemap.xml')->assertSee('/products/tuna<', false)->assertSee('/id/produk/salmon<', false);
 
     $names = function (string $html): array {
-        preg_match_all('/class="prow-name">(.*?)<\/h4>/s', $html, $m);
+        preg_match_all('/class="prow-name">(.*?)<\/h[34]>/s', $html, $m);
 
         return array_map(fn (string $name): string => trim(strip_tags($name)), $m[1]);
     };
