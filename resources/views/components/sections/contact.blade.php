@@ -30,9 +30,15 @@
             </ul>
         </div>
 
-        <form class="inquiry reveal" id="inquiry-form" method="post" action="{{ Links::contactAction() }}" novalidate
+        <form class="inquiry reveal {{ $status ? 'is-sent' : '' }}" id="inquiry-form" method="post" action="{{ Links::contactAction() }}" novalidate
               data-sending="{{ $texts['form_sending'] }}" data-error="{{ $texts['contact_error'] }}" data-check="{{ __('Please check the form.') }}">
             @csrf
+            {{-- Shown in place of the fields once the inquiry is saved (by main.js, or after the plain POST without JavaScript). --}}
+            <div class="form-success" id="form-success" tabindex="-1" @if (! $status) hidden @endif>
+                <span class="form-success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                <p class="form-success-text" data-success-text>{{ $status }}</p>
+                <a href="{{ Links::section('contact') }}" class="link-arrow" data-form-again>{{ $texts['form_send_another'] }} <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
             {{-- Honeypot: invisible to people, bots fill it in (see GuardContactForm). --}}
             <div class="hp" aria-hidden="true"><label>Website <input type="text" name="{{ GuardContactForm::HONEYPOT }}" tabindex="-1" autocomplete="off"></label></div>
 
@@ -110,9 +116,9 @@
                 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer @if ($nonce = \Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ $nonce }}" @endif></script>
             @endif
 
-            <p class="form-status {{ $failure ? 'is-error' : '' }}" id="form-status" role="status" aria-live="polite">{{ $failure ?: $status }}</p>
+            <p class="form-status {{ $failure ? 'is-error' : '' }}" id="form-status" role="status" aria-live="polite">{{ $failure }}</p>
             <div class="form-actions">
-                <button type="submit" class="btn btn--primary">{{ $texts['form_submit'] }} <span class="arrow" aria-hidden="true">→</span></button>
+                <button type="submit" class="btn btn--primary btn--submit"><span class="btn-spinner" aria-hidden="true"></span><span class="btn-label">{{ $texts['form_submit'] }}</span> <span class="arrow" aria-hidden="true">→</span></button>
                 @if ($settings['whatsappUrl'])
                     <a href="{{ $settings['whatsappUrl'] }}" class="link-arrow" target="_blank" rel="noopener">{{ $texts['form_whatsapp'] }} <span class="arrow" aria-hidden="true">→</span></a>
                 @endif

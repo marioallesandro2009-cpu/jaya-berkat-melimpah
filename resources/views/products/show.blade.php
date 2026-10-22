@@ -6,6 +6,14 @@
 <x-layouts::app :seo="$seo" :settings="$settings" :json-ld="$jsonLd">
 
     {{-- ==================== PRODUCT HERO ==================== --}}
+    {{-- Printed (Print / save as PDF): only the letterhead, the name, the intro, the specifications and the contact
+         footer are on paper; see "Print" in style.css. --}}
+    @if ($settings['logo'])
+        <div class="print-only print-letterhead">
+            <img src="{{ $settings['logo']['url'] }}" alt="{{ $settings['companyName'] }}" width="{{ $settings['logo']['width'] }}" height="{{ $settings['logo']['height'] }}">
+            <span>{{ $settings['companyName'] }}</span>
+        </div>
+    @endif
     <section class="page-header product-hero">
         @if ($page['image'])
             <div class="page-header-media">
@@ -29,6 +37,7 @@
             <div class="hero-cta" data-hero-in="4" data-inquiry-item data-name="{{ $page['value'] }}" data-code="{{ $page['code'] }}">
                 <a href="{{ Links::contactFor($page['value']) }}" class="btn btn--primary" data-product="{{ $page['value'] }}">{{ $texts['hero_secondary_cta'] }} <span class="arrow" aria-hidden="true">→</span></a>
                 <button type="button" class="btn btn--outline" data-inquiry-add data-label-add="{{ $texts['inquiry_add'] }}" data-label-added="{{ $texts['inquiry_added'] }}" aria-pressed="false"><span class="prow-add-text">{{ $texts['inquiry_add'] }}</span></button>
+                <button type="button" class="link-quiet print-btn" data-print>{{ $texts['product_print'] }}</button>
             </div>
         </div>
     </section>
@@ -56,6 +65,15 @@
             </div>
         </section>
     @endif
+
+    <footer class="print-only print-contact">
+        <p><strong>{{ $settings['companyName'] }}</strong>@if ($settings['contactPerson']) · {{ $settings['contactPerson'] }}@endif</p>
+        <p>
+            @if ($settings['whatsappNumber'])WhatsApp {{ $settings['whatsappNumber'] }}@endif
+            @if ($settings['email']) · {{ $settings['email'] }}@endif
+            · {{ url()->current() }}
+        </p>
+    </footer>
 
     {{-- ==================== GALLERY ==================== --}}
     @if ($page['gallery'])

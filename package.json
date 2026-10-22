@@ -5,9 +5,11 @@
     "type": "module",
     "scripts": {
         "build": "node scripts/minify-assets.mjs",
-        "test:e2e": "node tests/e2e/smoke.mjs"
+        "test:e2e": "node tests/e2e/smoke.mjs",
+        "test:a11y": "node tests/e2e/a11y.mjs"
     },
     "devDependencies": {
+        "axe-core": "^4.10.3",
         "esbuild": "^0.25.0",
         "playwright-core": "^1.64.0"
     },

@@ -8,13 +8,14 @@ use Illuminate\Database\Seeder;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
- * The company's own brand files: the full logo, the square emblem, the favicon (the emblem on white) and the
+ * The company's own brand files: the full logo, the square emblem, the favicon (the emblem on white), the share
+ * image (og-brand.jpg: the logo in white on the sea gradient, 1200 x 630) and the
  * brand motion-graphic video and the 60-second film (with its poster), from database/seeders/images (logo-full.webp, logo-mark.webp, favicon-brand.webp,
  * brand-film.mp4), and the home page block that plays the video.
  *
  * Safe to run again, also in production (deploy.sh does):
- *  - the logo and the favicon replace the old demo ones only while the file in the admin is still byte-for-byte the
- *    demo file (logo.png, favicon.png); one uploaded in the admin is never replaced;
+ *  - the logo, the favicon and the share image replace the old demo ones only while the file in the admin is still
+ *    byte-for-byte the demo file (logo.png, favicon.png, og-image.jpg); one uploaded in the admin is never replaced;
  *  - the emblem and the video are only added where nothing has been uploaded;
  *  - the "brandfilm" (after "quality") and "adfilm" (after "chain") blocks are created once (their place is then up to the admin).
  */
@@ -26,6 +27,7 @@ class BrandSeeder extends Seeder
 
         $this->replaceDemo($settings, 'logo', 'logo.png', 'logo-full.webp');
         $this->replaceDemo($settings, 'favicon', 'favicon.png', 'favicon-brand.webp');
+        $this->replaceDemo($settings, 'og_image', 'og-image.jpg', 'og-brand.jpg');
         $this->addIfEmpty($settings, 'logo_icon', 'logo-mark.webp');
         $this->addIfEmpty($settings, 'ad_video_poster', 'ad-film-poster.webp');
 

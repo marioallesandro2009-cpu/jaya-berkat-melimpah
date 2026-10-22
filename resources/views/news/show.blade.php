@@ -4,6 +4,7 @@
 <x-layouts::app :seo="$seo" :settings="$settings" :json-ld="$jsonLd">
     <article>
         <header class="page-header page-header--plain">
+            <x-ui.page-sea />
             <div class="wrap">
                 <p class="eyebrow on-dark" data-hero-in="1">
                     <a href="{{ Links::page('news') }}" class="eyebrow-link">← {{ $settings['texts']['news_back'] }}</a>

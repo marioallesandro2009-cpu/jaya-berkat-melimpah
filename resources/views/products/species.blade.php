@@ -6,6 +6,7 @@
 <x-layouts::app :seo="$seo" :settings="$settings" :json-ld="$jsonLd">
     {{-- ==================== HEAD ==================== --}}
     <section class="page-header page-header--plain catch-head species-head">
+        <x-ui.page-sea />
         <div class="wrap">
             <p class="eyebrow on-dark" data-hero-in="1">
                 <a href="{{ Links::page('products') }}" class="eyebrow-link">← {{ $texts['product_back'] }}</a>
@@ -29,11 +30,13 @@
     {{-- ==================== PHOTO + FACTS ==================== --}}
     <section class="species-body">
         <div class="wrap species-grid">
-            @if ($species['image'])
-                <figure class="species-photo img-reveal" data-dir="l">
+            <figure class="species-photo img-reveal" data-dir="l">
+                @if ($species['image'])
                     <x-ui.picture :image="$species['image']" sizes="(max-width: 980px) 90vw, 42vw" :fetch="true" />
-                </figure>
-            @endif
+                @else
+                    <x-ui.no-photo :color="$category['color'] ?? null" />
+                @endif
+            </figure>
             <dl class="species-facts reveal">
                 @if ($species['scientific'])
                     <div><dt>{{ $texts['species_scientific'] }}</dt><dd><em>{{ $species['scientific'] }}</em></dd></div>

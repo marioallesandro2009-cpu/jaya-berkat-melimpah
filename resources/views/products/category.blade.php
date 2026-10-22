@@ -6,6 +6,7 @@
 <x-layouts::app :seo="$seo" :settings="$settings" :json-ld="$jsonLd">
     {{-- ==================== HEAD ==================== --}}
     <section class="page-header page-header--plain catch-head cat-head" style="--cat: {{ $category['color'] }}">
+        <x-ui.page-sea />
         <div class="wrap cat-head-grid">
             <div>
                 <p class="eyebrow on-dark" data-hero-in="1">
@@ -37,7 +38,7 @@
                     @foreach ($species as $i => $row)
                         <li class="spec-card spec-card--{{ ($i % 3) + 1 }}">
                             <a href="{{ $row['url'] }}">
-                                <span class="spec-photo">@if ($row['image'])<x-ui.picture :image="$row['image']" sizes="(max-width: 720px) 80vw, 24vw" alt="" />@endif</span>
+                                <span class="spec-photo">@if ($row['image'])<x-ui.picture :image="$row['image']" sizes="(max-width: 720px) 80vw, 24vw" alt="" />@else<x-ui.no-photo :color="$category['color']" />@endif</span>
                                 <span class="spec-name">{{ $row['name'] }}</span>
                                 @if ($row['scientific'])<em class="spec-sci">{{ $row['scientific'] }}</em>@endif
                                 <span class="spec-count">{{ $row['count'] }} {{ $texts['catalog_count'] }} <span aria-hidden="true">→</span></span>

@@ -18,15 +18,15 @@
 
             @foreach ($products as $i => $product)
                 <article class="product {{ $i % 2 === 1 ? 'product--reverse' : '' }}">
-                    @if ($product['image'])
-                        <div class="product-media img-reveal" data-dir="{{ $i % 2 === 1 ? 'r' : 'l' }}">
-                            @if ($product['url'])
-                                <a href="{{ $product['url'] }}" tabindex="-1" aria-hidden="true"><x-ui.picture :image="$product['image']" sizes="(max-width: 980px) 100vw, 58vw" /></a>
-                            @else
-                                <x-ui.picture :image="$product['image']" sizes="(max-width: 980px) 100vw, 58vw" />
-                            @endif
-                        </div>
-                    @endif
+                    <div class="product-media img-reveal" data-dir="{{ $i % 2 === 1 ? 'r' : 'l' }}">
+                        @if (! $product['image'])
+                            <x-ui.no-photo :color="$product['category']['color'] ?? null" />
+                        @elseif ($product['url'])
+                            <a href="{{ $product['url'] }}" tabindex="-1" aria-hidden="true"><x-ui.picture :image="$product['image']" sizes="(max-width: 980px) 100vw, 58vw" /></a>
+                        @else
+                            <x-ui.picture :image="$product['image']" sizes="(max-width: 980px) 100vw, 58vw" />
+                        @endif
+                    </div>
                     <div class="product-body reveal">
                         <span class="product-num">{{ sprintf('%02d', $i + 1) }}</span>
                         <h3 class="product-name">

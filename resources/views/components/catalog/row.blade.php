@@ -5,6 +5,8 @@
     <a class="prow-thumb" @if ($product['url']) href="{{ $product['url'] }}" @endif tabindex="-1" aria-hidden="true">
         @if ($product['image'])
             <x-ui.picture :image="$product['image']" sizes="110px" alt="" />
+        @else
+            <x-ui.no-photo :color="$product['category']['color'] ?? null" />
         @endif
     </a>
     <div class="prow-main">

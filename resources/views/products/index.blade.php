@@ -9,6 +9,7 @@
 <x-layouts::app :seo="$seo" :settings="$settings" :json-ld="$jsonLd">
     {{-- ==================== HEAD ==================== --}}
     <section class="page-header page-header--plain catch-head">
+        <x-ui.page-sea />
         <svg class="catch-head-lines" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
             <path d="M-20 210 C 220 150, 420 270, 660 205 S 1040 140, 1240 220" />
             <path d="M-20 262 C 200 206, 440 300, 680 255 S 1020 196, 1240 270" />
@@ -126,11 +127,13 @@
                     <li class="catch-item catch-item--{{ ($i % 4) + 1 }}" id="product-{{ $product['id'] }}">
                         <span class="fish-wrap fish-wrap--{{ ($i % 4) + 1 }}" data-drift-x="{{ $i % 2 === 0 ? 28 : -28 }}" aria-hidden="true"><x-ui.fish id="fish-n{{ $i }}" class="catch-fish-near" /></span>
                         <span class="catch-depth" data-drift="14" aria-hidden="true">−{{ $depth($i) }} m</span>
-                        @if ($product['image'])
-                            <{{ $tag }} class="catch-media img-reveal" data-dir="{{ $i % 2 === 0 ? 'l' : 'r' }}" data-drift="22" @if ($product['url']) href="{{ $product['url'] }}" tabindex="-1" aria-hidden="true" @endif>
+                        <{{ $tag }} class="catch-media img-reveal" data-dir="{{ $i % 2 === 0 ? 'l' : 'r' }}" data-drift="22" @if ($product['url']) href="{{ $product['url'] }}" tabindex="-1" aria-hidden="true" @endif>
+                            @if ($product['image'])
                                 <x-ui.picture :image="$product['image']" sizes="(max-width: 980px) 86vw, 40vw" alt="" />
-                            </{{ $tag }}>
-                        @endif
+                            @else
+                                <x-ui.no-photo :color="$product['category']['color'] ?? null" />
+                            @endif
+                        </{{ $tag }}>
                         <div class="catch-body reveal">
                             <span class="catch-num">{{ sprintf('%02d', $i + 1) }}@if ($product['category']) <span class="catch-cat" style="--cat: {{ $product['category']['color'] }}"><span class="chip-dot" aria-hidden="true"></span>{{ $product['category']['name'] }}</span>@endif</span>
                             <h2 class="catch-name">

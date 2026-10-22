@@ -361,31 +361,77 @@
       });
     });
 
+    var success = $('#form-success', form);
+    var submitLabel = $('.btn-label', submit);
+    var idleLabel = submitLabel ? submitLabel.textContent : '';
+
     function setStatus(text, isError) {
       status.textContent = text || '';
       status.className = 'form-status' + (isError ? ' is-error' : '');
     }
+    function setBusy(busy) {
+      submit.disabled = busy;
+      submit.classList.toggle('is-busy', busy);
+      form.setAttribute('aria-busy', String(busy));
+      if (submitLabel) submitLabel.textContent = busy ? form.getAttribute('data-sending') : idleLabel;
+    }
+    function errorFor(field) { return field && field.id ? $('#e-' + field.id.replace('f-', '')) : null; }
+    function clearField(field) {
+      var msg = errorFor(field);
+      if (msg) msg.textContent = '';
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    }
     function clearErrors() {
-      $$('.field-error', form).forEach(function (p) { p.textContent = ''; });
-      $$('[aria-invalid]', form).forEach(function (f) { f.removeAttribute('aria-invalid'); });
+      $$('[aria-invalid]', form).forEach(clearField);
     }
     function showErrors(errors) {
       var firstField = null;
       Object.keys(errors).forEach(function (name) {
         var field = form.elements[name];
-        var msg = $('#e-' + (field && field.id ? field.id.replace('f-', '') : name));
-        if (field) { field.setAttribute('aria-invalid', 'true'); if (!firstField) firstField = field; }
+        if (field && field.length && !field.tagName) field = field[0];
+        var msg = errorFor(field) || $('#e-' + name);
+        if (field) {
+          field.setAttribute('aria-invalid', 'true');
+          if (msg) field.setAttribute('aria-describedby', msg.id);
+          if (!firstField) firstField = field;
+        }
         if (msg) msg.textContent = errors[name][0];
+        if (field && more && more.contains(field)) more.open = true;
       });
       if (firstField) firstField.focus();
     }
+    // an error goes away as soon as the field is changed
+    form.addEventListener('input', function (e) { if (e.target.getAttribute && e.target.getAttribute('aria-invalid')) clearField(e.target); });
+    form.addEventListener('change', function (e) { if (e.target.getAttribute && e.target.getAttribute('aria-invalid')) clearField(e.target); });
+
+    // after a successful send the fields make way for a message that stays; "send another" brings them back
+    function showSuccess(text) {
+      if (!success) { setStatus(text, false); return; }
+      $('[data-success-text]', success).textContent = text || '';
+      success.hidden = false;
+      form.classList.add('is-sent');
+      success.focus({ preventScroll: true });
+      var top = form.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.6) form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }
+    var again = $('[data-form-again]', form);
+    if (again) again.addEventListener('click', function (e) {
+      e.preventDefault();
+      success.hidden = true;
+      form.classList.remove('is-sent');
+      setStatus('', false);
+      if (window.turnstile) try { window.turnstile.reset(); } catch (err) { /* widget not ready */ }
+      var first = $('#f-name', form);
+      if (first) first.focus();
+    });
 
     form.addEventListener('submit', function (e) {
       if (!window.fetch || !window.FormData) return;     // plain POST fallback
       e.preventDefault();
+      if (submit.disabled) return;                       // one send at a time
       clearErrors();
-      var label = submit.innerHTML;
-      submit.disabled = true;
+      setBusy(true);
       setStatus(form.getAttribute('data-sending'), false);
 
       fetch(form.action, {
@@ -398,8 +444,10 @@
       }).then(function (r) {
         if (r.res.ok) {
           form.reset();
+          syncOther();
           clearInquiry();
-          setStatus(r.body.message, false);
+          setStatus('', false);
+          showSuccess(r.body.message);
         } else if (r.res.status === 422 && r.body.errors) {
           setStatus(r.body.message || form.getAttribute('data-check'), true);
           showErrors(r.body.errors);
@@ -409,11 +457,13 @@
       }).catch(function () {
         setStatus(form.getAttribute('data-error'), true);
       }).then(function () {
-        submit.disabled = false;
-        submit.innerHTML = label;
+        setBusy(false);
       });
     });
   }
+
+  /* ---------- Product spec sheet: the browser's print dialog (save as PDF there); style.css lays out the page ---------- */
+  $$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
 
   /* ---------- Page transitions ---------- */
   window.addEventListener('pageshow', function () { document.body.classList.remove('is-leaving'); });
@@ -430,7 +480,7 @@
       if (/^\/(admin|livewire)/.test(u.pathname)) return;
       e.preventDefault();
       document.body.classList.add('is-leaving');
-      setTimeout(function () { location.href = u.href; }, 420);
+      setTimeout(function () { location.href = u.href; }, 440);   // --dur-base in style.css
     });
   }
 })();

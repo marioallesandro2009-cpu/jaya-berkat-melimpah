@@ -3,6 +3,7 @@
 @endphp
 <x-layouts::app :seo="$seo" :settings="$settings" :json-ld="$jsonLd">
     <section class="page-header page-header--plain">
+        <x-ui.page-sea />
         <div class="wrap">
             <h1 class="on-dark" data-hero-in="1">{{ $texts['credits_title'] }}</h1>
             <p class="lede on-dark" data-hero-in="2">{{ $texts['credits_intro'] }}</p>

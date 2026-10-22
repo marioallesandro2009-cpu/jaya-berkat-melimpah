@@ -1,0 +1,88 @@
+<?php
+
+use App\Mail\ContactMessageReceived;
+use App\Models\ContactMessage;
+use App\Models\Product;
+use App\Models\SiteSetting;
+use App\Support\FrontendData;
+use Database\Seeders\BrandSeeder;
+use Illuminate\Support\Facades\Cache;
+
+beforeEach(function () {
+    seedSite();
+});
+
+function flushSite(): void
+{
+    Cache::flush();
+    FrontendData::flush();
+}
+
+it('gives every inner page the sea header of the home page', function (string $path) {
+    $this->get($path)->assertOk()->assertSee('class="page-sea"', false);
+})->with(['/products', '/products/lobsters-crabs', '/news', '/photo-credits', '/id/produk']);
+
+it('shows the sea with a fish where a product has no photo yet, never an empty frame', function () {
+    $product = Product::query()->where('slug', 'lobster')->firstOrFail();
+    $product->clearMediaCollection('image');
+    $product->touch();
+    flushSite();
+
+    $html = $this->get('/products')->assertOk()->getContent();
+    $row = substr($html, strpos($html, 'data-name="'.e($product->translation('name', 'en')).'"'), 1200);
+
+    expect($row)->toContain('class="no-photo"');
+});
+
+it('prints a product as a spec sheet: letterhead, print button and contact line', function () {
+    $this->get('/products/lobster')->assertOk()
+        ->assertSee('data-print', false)
+        ->assertSee('Print / save as PDF')
+        ->assertSee('print-letterhead', false)
+        ->assertSee('print-contact', false);
+
+    $this->get('/id/produk/lobster')->assertOk()->assertSee('Cetak / simpan PDF');
+});
+
+it('keeps the sent message in place of the form after a plain (no JavaScript) send', function () {
+    $product = Product::query()->firstOrFail();
+
+    $this->followingRedirects()->post('/contact', ['name' => 'Ann', 'email' => 'ann@buyer.test', 'company' => 'Buyer Ltd', 'country' => 'Japan', 'product' => $product->translation('name', 'en')])
+        ->assertOk()
+        ->assertSee('inquiry reveal is-sent', false)
+        ->assertSee('Send another inquiry');
+
+    expect(ContactMessage::query()->count())->toBe(1);
+    $this->get('/')->assertSee('id="form-success" tabindex="-1"  hidden', false);
+});
+
+it('replaces the old demo share image with the brand one, but never one uploaded in the admin', function () {
+    $settings = SiteSetting::current();
+    $settings->clearMediaCollection('og_image');
+    $settings->addMedia(database_path('seeders/images/og-image.jpg'))->preservingOriginal()->toMediaCollection('og_image');
+
+    $this->seed(BrandSeeder::class);
+    expect(SiteSetting::current()->getFirstMedia('og_image')->file_name)->toBe('og-brand.jpg');
+
+    $settings = SiteSetting::current();
+    $settings->clearMediaCollection('og_image');
+    $settings->addMedia(database_path('seeders/images/og-brand.jpg'))->preservingOriginal()->usingFileName('my-share.jpg')->toMediaCollection('og_image');
+    $this->seed(BrandSeeder::class);
+    expect(SiteSetting::current()->getFirstMedia('og_image')->file_name)->toBe('my-share.jpg');
+});
+
+it('shows the white logo on the error pages without touching the database', function () {
+    $this->get('/this-page-does-not-exist')->assertNotFound()
+        ->assertSee('/images/brand/logo-white.webp', false)
+        ->assertSee('data-code="404"', false);
+
+    expect(public_path('images/brand/logo-white.webp'))->toBeFile();
+});
+
+it('puts the logo at the top of the inquiry email', function () {
+    $lead = ContactMessage::query()->forceCreate(['name' => 'Ann', 'email' => 'ann@buyer.test', 'company' => 'Buyer Ltd', 'country' => 'Japan', 'locale' => 'en']);
+
+    $html = (new ContactMessageReceived($lead))->render();
+
+    expect($html)->toMatch('/<td class="header"[^>]*>\s*<a[^>]*>\s*<img src="[^"]+\.(png|jpe?g)"/');
+});
