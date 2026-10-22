@@ -70,7 +70,7 @@ for (const path of PAGES) {
 {
     const where = '3D hero falls back to the photo when the model is missing';
     const { ctx, page, errors } = await open('/', { block: '**/models/*.glb*' });
-    await page.waitForTimeout(6000);
+    await page.waitForTimeout(12000);
     const s = await page.evaluate(() => ({ live: !!document.querySelector('[data-ocean3d].is-live'), canvas: document.querySelectorAll('[data-ocean3d] canvas').length, h1: document.querySelectorAll('h1').length, photo: !!document.querySelector('.hero-media img') }));
     s.live || s.canvas || !s.photo || s.h1 !== 1 || errors.length ? fail(where, JSON.stringify({ ...s, errors })) : ok(where);
     await ctx.close();
@@ -78,8 +78,8 @@ for (const path of PAGES) {
 {
     const where = '3D hero stays off with reduced motion';
     const { ctx, page, errors } = await open('/', { reducedMotion: 'reduce' });
-    await page.waitForTimeout(3000);
-    const requested = await page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/models/')));
+    await page.waitForTimeout(8000);
+    const requested = await page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/models/') || r.name.includes('ocean3d')));
     const canvas = await page.evaluate(() => document.querySelectorAll('[data-ocean3d] canvas').length);
     requested || canvas || errors.length ? fail(where, JSON.stringify({ requested, canvas, errors })) : ok(where);
     await ctx.close();

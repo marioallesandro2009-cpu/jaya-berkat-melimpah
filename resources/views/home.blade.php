@@ -62,14 +62,31 @@
     <x-sections.contact :section="$sections['contact'] ?? null" :products="$products" :settings="$settings" />
 
     @if ($hero && $hero3d)
-        {{-- The 3D bundle (about 1 MB of JavaScript) is fetched only after the page has loaded and the browser is idle, so
-             parsing it never competes with the first paint or the hero photograph (the largest paint). --}}
+        {{-- The 3D bundle (about 1 MB of JavaScript) waits until the page is settled: loaded, a few quiet seconds for the
+             visitor's first reading and clicks, the tab in view and the hero on screen, then an idle moment. Until then the
+             hero photograph is the hero; the sea fades in over it. --}}
         <script @if ($oceanNonce) nonce="{{ $oceanNonce }}" @endif>(function () {
             if ({{ $phones3d ? 'false' : 'true' }} && matchMedia('(max-width: 720px)').matches) return;
+            // the same gates as ocean3d.js, checked before 1 MB is downloaded for nothing
+            var c = navigator.connection || {};
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches || c.saveData || /(^|-)2g|3g/.test(c.effectiveType || '')
+                || (navigator.deviceMemory && navigator.deviceMemory < 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) return;
             var src = '{{ asset('js/'.$oceanFile) }}?v={{ filemtime($oceanJs) }}', nonce = document.currentScript && document.currentScript.nonce;
-            function load() { var s = document.createElement('script'); s.src = src; if (nonce) s.nonce = nonce; document.head.appendChild(s); }
-            function idle() { 'requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 1500 }) : setTimeout(load, 200); }
-            document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true });
+            var hero = document.querySelector('.hero'), done = false;
+            function load() {
+                if (done) return;
+                done = true;
+                var s = document.createElement('script'); s.src = src; if (nonce) s.nonce = nonce; document.head.appendChild(s);
+            }
+            function idle() { 'requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 4000 }) : setTimeout(load, 200); }
+            function whenSeen() {           // the tab is in front and the hero is on screen
+                if (document.hidden) { document.addEventListener('visibilitychange', whenSeen, { once: true }); return; }
+                if (!hero || !('IntersectionObserver' in window)) { idle(); return; }
+                var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); idle(); } });
+                io.observe(hero);
+            }
+            function settled() { setTimeout(whenSeen, 3500); }
+            document.readyState === 'complete' ? settled() : addEventListener('load', settled, { once: true });
         })();</script>
     @endif
 

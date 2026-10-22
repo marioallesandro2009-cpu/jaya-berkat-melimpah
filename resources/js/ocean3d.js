@@ -78,6 +78,10 @@ function oceanPreset() {
     return p;
 }
 
+// Hand the main thread back between the heavy steps of building the scene, so no single task blocks a click or a
+// scroll for long (scheduler.yield where the browser has it, else a macrotask).
+const pause = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
+
 async function boot(el) {
     const renderer = new WebGPURenderer({ antialias: !small && (devicePixelRatio || 1) < 1.5, powerPreference: 'low-power' });
     let dead = false;
@@ -97,6 +101,7 @@ async function boot(el) {
         fail(e);
         return;
     }
+    await pause();
 
     let pixelRatio = Math.min(devicePixelRatio || 1, small ? 1.25 : 1.5);
     renderer.setPixelRatio(pixelRatio);
@@ -112,6 +117,7 @@ async function boot(el) {
     scene.add(water.object);
     const waveHeight = (x, z) => water.getHeight(x, z);
     const sunDir = water.skyUniforms.sunDirection.value;   // live: setSun() updates it in place
+    await pause();
 
     // --- reflections: the sky itself, captured once, so paint, steel and glass reflect it -------------
     let envLight = 0;
@@ -131,6 +137,7 @@ async function boot(el) {
         skyParent.add(water.sky);
         water.sky.position.copy(skyPos);
     }
+    await pause();
 
     // --- light -------------------------------------------------------------------------------------
     scene.add(new HemisphereLight(0xdceaf5, 0x3d6a85, envLight ? 0.7 : 1.1));
@@ -282,6 +289,12 @@ async function boot(el) {
         vessel = v;
         boat.add(v.group);
         scene.add(v.fx);
+        await pause();
+        // compile every shader before the first frame, without blocking: WebGPU builds its pipelines asynchronously,
+        // WebGL2 compiles in parallel where the driver can (the first frame would otherwise do it all in one long task)
+        try { await renderer.compileAsync(scene, camera); } catch (e) { /* the first frame compiles what is left */ }
+        if (dead) return;
+        await pause();
         last = performance.now();
         frame(last);
         requestAnimationFrame(() => {
@@ -294,8 +307,8 @@ async function boot(el) {
     }
 }
 
-// last, so every constant above exists when the scene is built; after load + idle, so the page (and its
-// LCP photo) never compete with it
+// last, so every constant above exists when the scene is built; the page loads this script only once it has
+// settled (see home.blade.php), and the scene is then built in small steps (pause() above)
 if (host && modelBuffer) {
     const start = () => boot(host).catch((e) => {
         console.warn('[ocean3d] scene failed, keeping the photo hero:', e);
