@@ -21,6 +21,11 @@ use Spatie\MediaLibrary\HasMedia;
  */
 class BrandSeeder extends Seeder
 {
+    /** md5 of earlier versions of the film and its poster this seeder added: replaced by the current files (an upload never is). */
+    private const RETIRED_FILMS = ['f68179caa928eab626eece434cb53fb9'];
+
+    private const RETIRED_POSTERS = ['1218ff157df73c7a9982adf00e209b10'];
+
     public function run(): void
     {
         $settings = SiteSetting::current();
@@ -29,12 +34,12 @@ class BrandSeeder extends Seeder
         $this->replaceDemo($settings, 'favicon', 'favicon.png', 'favicon-brand.webp');
         $this->replaceDemo($settings, 'og_image', 'og-image.jpg', 'og-brand.jpg');
         $this->addIfEmpty($settings, 'logo_icon', 'logo-mark.webp');
-        $this->addIfEmpty($settings, 'ad_video_poster', 'ad-film-poster.webp');
+        $this->replaceSeeded($settings, 'ad_video_poster', self::RETIRED_POSTERS, 'ad-film-poster.webp');
 
         // the videos are large: the test suite leaves them out unless a test asks for them (config site.seed_videos)
         if (config('site.seed_videos', true)) {
             $this->addIfEmpty($settings, 'brand_video', 'brand-film.mp4');
-            $this->addIfEmpty($settings, 'ad_video', 'ad-film.mp4');
+            $this->replaceSeeded($settings, 'ad_video', self::RETIRED_FILMS, 'ad-film.mp4');
         }
 
         $this->block('brandfilm', 'quality');
@@ -53,6 +58,28 @@ class BrandSeeder extends Seeder
         if ($model->getMedia($collection)->isEmpty() && is_file($this->path($file))) {
             $model->addMedia($this->path($file))->preservingOriginal()->toMediaCollection($collection);
         }
+    }
+
+    /**
+     * Adds the file where nothing is uploaded, or puts it in place of an earlier version this seeder added (by md5);
+     * a file uploaded in the admin is kept.
+     *
+     * @param  list<string>  $retired
+     */
+    private function replaceSeeded(HasMedia $model, string $collection, array $retired, string $file): void
+    {
+        $current = $model->getFirstMedia($collection);
+
+        if ($current && ! (is_file($current->getPath()) && in_array(md5_file($current->getPath()), $retired, true))) {
+            return;
+        }
+
+        if (! is_file($this->path($file)) || ($current && md5_file($current->getPath()) === md5_file($this->path($file)))) {
+            return;
+        }
+
+        $current?->delete();
+        $model->addMedia($this->path($file))->preservingOriginal()->toMediaCollection($collection);
     }
 
     /** Replaces the media only when it is still the unchanged demo file. */

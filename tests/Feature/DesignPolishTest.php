@@ -86,3 +86,18 @@ it('puts the logo at the top of the inquiry email', function () {
 
     expect($html)->toMatch('/<td class="header"[^>]*>\s*<a[^>]*>\s*<img src="[^"]+\.(png|jpe?g)"/');
 });
+
+it('keeps a film uploaded in the admin when the brand seeder runs again', function () {
+    config(['site.seed_videos' => true]);
+    $settings = SiteSetting::current();
+    $settings->clearMediaCollection('ad_video');
+    $settings->addMedia(database_path('seeders/images/ad-film.mp4'))->preservingOriginal()->usingFileName('my-film.mp4')->toMediaCollection('ad_video');
+
+    $this->seed(BrandSeeder::class);
+
+    expect(SiteSetting::current()->getFirstMedia('ad_video')->file_name)->toBe('my-film.mp4');
+
+    SiteSetting::current()->clearMediaCollection('ad_video');
+    $this->seed(BrandSeeder::class);
+    expect(SiteSetting::current()->getFirstMedia('ad_video')->file_name)->toBe('ad-film.mp4');
+});
