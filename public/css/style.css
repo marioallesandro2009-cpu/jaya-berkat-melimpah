@@ -1869,10 +1869,6 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
 .mark--wide { width: auto; height: 56px; max-width: min(260px, 56vw); }
 .nav.is-scrolled .mark--wide { transform: scale(0.92); transform-origin: left center; }
 .footer-wordmark img.is-wide { width: auto; height: 64px; max-width: 100%; }
-.brandfilm { padding-top: clamp(3rem, 6vw, 5rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
-.brandfilm-head { max-width: 40rem; margin: 0 auto var(--space-md); text-align: center; }
-.brandfilm-frame { max-width: 880px; margin: 0 auto; background: #fff; cursor: pointer; }
-.brandfilm-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #fff; }
 
 /* The film (ui: blocks/home/adfilm.blade.php): a poster with a play button; the player replaces it on click */
 .adfilm { padding-top: clamp(3.5rem, 7vw, 6rem); padding-bottom: clamp(3.5rem, 7vw, 6rem); }
@@ -1910,7 +1906,7 @@ summary:focus-visible, .wa-float:focus-visible { outline: 2px solid var(--aqua);
    gives the blocks): the second one starts closer, after a short hairline, instead of a second full gap.
    The film blocks use the same vertical rhythm as every other section.
    ========================================================================== */
-.brandfilm, .adfilm { padding-top: var(--space-2xl); padding-bottom: var(--space-2xl); }
+.adfilm { padding-top: var(--space-2xl); padding-bottom: var(--space-2xl); }
 .section--white + .section--white, .section--light + .section--light { padding-top: calc(var(--space-2xl) * 0.6); }
 .section--white + .section--white::before, .section--light + .section--light::before {
   content: ''; position: absolute; top: 0; left: 50%; width: min(var(--container-max) - 2 * var(--gutter), 100% - 2 * var(--gutter)); height: 1px; transform: translateX(-50%);
@@ -2029,5 +2025,4 @@ h1, h2, h3, .display { overflow-wrap: break-word; }
 }
 
 /* keyboard focus inside a video player (its own controls do not show a ring in every browser) */
-.brandfilm-frame:has(video:focus-visible), .adfilm-frame:has(video:focus-visible) { outline: 2px solid var(--aqua); outline-offset: 4px; }
-.brandfilm-frame:has(video:focus-visible) { outline-color: var(--secondary-ocean); }
+.adfilm-frame:has(video:focus-visible) { outline: 2px solid var(--aqua); outline-offset: 4px; }

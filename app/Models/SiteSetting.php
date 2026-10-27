@@ -363,7 +363,6 @@ class SiteSetting extends Model implements HasMedia, HasTranslatableFields
     {
         $this->addMediaCollection('logo')->singleFile()->acceptsMimeTypes(self::LOGO_MIMES);
         $this->addMediaCollection('logo_icon')->singleFile()->acceptsMimeTypes(self::LOGO_MIMES);
-        $this->addMediaCollection('brand_video')->singleFile()->acceptsMimeTypes(self::VIDEO_MIMES);
         $this->addMediaCollection('ad_video')->singleFile()->acceptsMimeTypes(self::VIDEO_MIMES);
         $this->addMediaCollection('ad_video_poster')->singleFile()->acceptsMimeTypes(self::IMAGE_MIMES);
         $this->addMediaCollection('favicon')->singleFile()->acceptsMimeTypes(self::FAVICON_MIMES);
@@ -445,7 +444,6 @@ class SiteSetting extends Model implements HasMedia, HasTranslatableFields
     {
         $logo = $this->getFirstMedia('logo');
         $logoIcon = $this->getFirstMedia('logo_icon');
-        $video = $this->getFirstMedia('brand_video');
         $adVideo = $this->getFirstMedia('ad_video');
         $adPoster = $this->getFirstMedia('ad_video_poster');
         $ogImage = $this->getFirstMedia('og_image');
@@ -464,7 +462,6 @@ class SiteSetting extends Model implements HasMedia, HasTranslatableFields
             // the full logo (with the name) and the square emblem; real pixel size, so the navbar can tell a wide wordmark from a square mark
             'logo' => $this->logoPayload($logo),
             'logoIcon' => $this->logoPayload($logoIcon),
-            'brandVideo' => $video ? ['url' => $video->getUrl(), 'mime' => (string) $video->mime_type] : null,
             // the long film: nothing is downloaded until a visitor presses play (only the small poster is)
             'adVideo' => $adVideo ? ['url' => $adVideo->getUrl(), 'mime' => (string) $adVideo->mime_type, 'poster' => $adPoster?->getUrl(), 'megabytes' => round($adVideo->size / 1048576, 1)] : null,
             'favicon' => MediaPresenter::favicon($this->getFirstMedia('favicon')),

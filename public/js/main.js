@@ -68,16 +68,6 @@
     });
   });
 
-  /* ---------- Brand video (optional section): plays once when it is on screen; click replays ---------- */
-  $$('video[data-brandfilm]').forEach(function (v) {
-    if (reduced || !('IntersectionObserver' in window)) { v.controls = true; return; }
-    var io = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) { v.play().catch(function () { v.controls = true; }); io.disconnect(); }
-    }, { threshold: 0.55 });
-    io.observe(v);
-    v.addEventListener('click', function () { v.currentTime = 0; v.play().catch(function () {}); });
-  });
-
   /* ---------- Scroll reveal (once) ---------- */
   $$('[data-stagger]').forEach(function (group) {
     $$(':scope > *', group).slice(0, 6).forEach(function (el, i) {

@@ -8,16 +8,17 @@ use Illuminate\Database\Seeder;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
- * The company's own brand files: the full logo, the square emblem, the favicon (the emblem on white), the share
- * image (og-brand.jpg: the logo in white on the sea gradient, 1200 x 630) and the
- * brand motion-graphic video and the 60-second film (with its poster), from database/seeders/images (logo-full.webp, logo-mark.webp, favicon-brand.webp,
- * brand-film.mp4), and the home page block that plays the video.
+ * The company's own brand files: the square emblem (used as the logo, no wordmark), the favicon (the emblem on white),
+ * the share image (og-brand.jpg) and the 60-second film (with its poster), from database/seeders/images
+ * (logo-mark.webp, favicon-brand.webp, ad-film.mp4).
  *
  * Safe to run again, also in production (deploy.sh does):
  *  - the logo, the favicon and the share image replace the old demo ones only while the file in the admin is still
  *    byte-for-byte the demo file (logo.png, favicon.png, og-image.jpg); one uploaded in the admin is never replaced;
- *  - the emblem and the video are only added where nothing has been uploaded;
- *  - the "brandfilm" (after "quality") and "adfilm" (after "chain") blocks are created once (their place is then up to the admin).
+ *  - the earlier seeded wordmark logo (logo-full.webp) is swapped for the emblem; the retired logo-reveal video and
+ *    its "brandfilm" home block are removed;
+ *  - the emblem and the film are only added where nothing has been uploaded;
+ *  - the "adfilm" block (after "chain") is created once (its place is then up to the admin).
  */
 class BrandSeeder extends Seeder
 {
@@ -30,7 +31,8 @@ class BrandSeeder extends Seeder
     {
         $settings = SiteSetting::current();
 
-        $this->replaceDemo($settings, 'logo', 'logo.png', 'logo-full.webp');
+        $this->replaceDemo($settings, 'logo', 'logo.png', 'logo-mark.webp');
+        $this->retireWordmark($settings);
         $this->replaceDemo($settings, 'favicon', 'favicon.png', 'favicon-brand.webp');
         $this->replaceDemo($settings, 'og_image', 'og-image.jpg', 'og-brand.jpg');
         $this->addIfEmpty($settings, 'logo_icon', 'logo-mark.webp');
@@ -38,11 +40,10 @@ class BrandSeeder extends Seeder
 
         // the videos are large: the test suite leaves them out unless a test asks for them (config site.seed_videos)
         if (config('site.seed_videos', true)) {
-            $this->addIfEmpty($settings, 'brand_video', 'brand-film.mp4');
             $this->replaceSeeded($settings, 'ad_video', self::RETIRED_FILMS, 'ad-film.mp4');
         }
 
-        $this->block('brandfilm', 'quality');
+        $this->retireBrandFilm($settings);
         $this->block('adfilm', 'chain');
 
         $settings->touch();
@@ -58,6 +59,24 @@ class BrandSeeder extends Seeder
         if ($model->getMedia($collection)->isEmpty() && is_file($this->path($file))) {
             $model->addMedia($this->path($file))->preservingOriginal()->toMediaCollection($collection);
         }
+    }
+
+    /** The wordmark logo this seeder used to add is replaced by the emblem; any other logo is left alone. */
+    private function retireWordmark(HasMedia $model): void
+    {
+        $current = $model->getFirstMedia('logo');
+
+        if ($current && $current->file_name === 'logo-full.webp' && is_file($this->path('logo-mark.webp'))) {
+            $current->delete();
+            $model->addMedia($this->path('logo-mark.webp'))->preservingOriginal()->toMediaCollection('logo');
+        }
+    }
+
+    /** The logo-reveal video and the home block that played it are gone. */
+    private function retireBrandFilm(HasMedia $model): void
+    {
+        $model->clearMediaCollection('brand_video');
+        PageSection::query()->where('key', 'brandfilm')->delete();
     }
 
     /**
