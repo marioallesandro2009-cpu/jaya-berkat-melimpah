@@ -220,6 +220,10 @@ Setelah beberapa minggu laporan bersih, naikkan ke `p=quarantine`.
 
 **5. Isi daftar penerima di admin** (Pengaturan Situs → tab **Kontak**): satu alamat per baris, boleh Gmail pribadi dan lebih dari satu (maks. 10). Bisa diganti kapan saja tanpa deploy. Selama daftar ini kosong, admin menampilkan banner peringatan dan notifikasi sementara jatuh ke email publik di tab Umum.
 
+Selama masa uji, `bash deploy.sh` mengisi daftar itu dengan `mariorio290@gmail.com` **hanya bila masih kosong** (`LeadRecipientSeeder`; alamat yang sudah Anda isi di admin tidak pernah diganti). Setelah alamat asli diisi, hapus langkah "LeadRecipientSeeder" dari `deploy.sh`.
+
+**Lampiran Excel:** setiap email membawa `pesan-website-{id}.xlsx` (satu baris data, kolom No, ID, waktu WIB, nama, email, telepon, perusahaan, negara, produk, ikan lain, volume, pesan, bahasa). Ini butuh ekstensi PHP `zip`, `xmlreader`, `xmlwriter`, `dom`, `libxml`; `deploy.sh` memeriksanya dan berhenti dengan pesan jelas bila ada yang belum aktif (cPanel → **Select PHP Version → Extensions**, PHP 8.3). Bila file Excel gagal dibuat, email tetap terkirim tanpa lampiran.
+
 **6. Tes:**
 1. Buka situs, kirim pesan lewat form Kontak dengan email Anda sendiri.
 2. Cek admin → **Pesan Masuk**: pesan muncul dan **tidak** ada badge merah "Email gagal terkirim".

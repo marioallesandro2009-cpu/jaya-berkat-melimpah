@@ -52,6 +52,18 @@ if [ -z "${COMPOSER_BIN:-}" ]; then
 fi
 
 
+# Ekstensi PHP yang dipakai file Excel (lampiran email dan ekspor leads). Di cPanel: Select PHP Version > Extensions.
+missing=""
+for ext in zip xmlreader xmlwriter dom libxml; do
+    if ! "$PHP_BIN" -r "exit(extension_loaded('$ext') ? 0 : 1);"; then
+        missing="$missing $ext"
+    fi
+done
+if [ -n "$missing" ]; then
+    echo "!! Ekstensi PHP belum aktif:$missing. Aktifkan di cPanel > Select PHP Version > Extensions (PHP 8.3), lalu ulangi." >&2
+    exit 1
+fi
+
 ARTISAN="$PHP_BIN artisan"
 
 step() { printf '\n==> %s\n' "$1"; }
@@ -100,6 +112,10 @@ $ARTISAN db:seed --class=CompanyProfileSeeder --force
 
 step "Merek (BrandSeeder: logo, ikon, favicon, video; tidak menimpa unggahan admin)"
 $ARTISAN db:seed --class=BrandSeeder --force
+
+step "Penerima leads untuk uji (LeadRecipientSeeder: hanya mengisi bila daftar penerima di admin masih kosong)"
+# Hapus langkah ini dari deploy.sh setelah alamat asli diisi di Pengaturan Situs > Kontak.
+$ARTISAN db:seed --class=LeadRecipientSeeder --force
 
 step "Symlink public/storage"
 # Plain shell "ln -s", not "artisan storage:link": some hosts (shared hosting) disable PHP's symlink()

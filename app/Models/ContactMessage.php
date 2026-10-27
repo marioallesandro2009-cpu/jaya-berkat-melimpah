@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * shown on the public site, only on the admin detail page.
  *
  * @property int $id
+ * @property int|null $lead_no
  * @property string $name
  * @property string $email
  * @property string|null $phone
@@ -33,7 +34,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $user_agent
  * @property Carbon|null $created_at
  */
-#[Fillable(['name', 'email', 'phone', 'company', 'country', 'product_id', 'product_title', 'product_other', 'volume', 'message', 'locale', 'status', 'email_failed', 'sheet_synced_at', 'ip', 'user_agent'])]
+#[Fillable(['lead_no', 'name', 'email', 'phone', 'company', 'country', 'product_id', 'product_title', 'product_other', 'volume', 'message', 'locale', 'status', 'email_failed', 'sheet_synced_at', 'ip', 'user_agent'])]
 class ContactMessage extends Model
 {
     public const NEW = 'new';
@@ -41,6 +42,14 @@ class ContactMessage extends Model
     public const READ = 'read';
 
     public const STATUSES = [self::NEW => 'Baru', self::READ => 'Dibaca'];
+
+    protected static function booted(): void
+    {
+        // 1, 2, 3 ... in the order the leads come in (after leads:clear removed them all, it starts at 1 again)
+        static::creating(function (self $lead): void {
+            $lead->lead_no ??= (int) static::query()->max('lead_no') + 1;
+        });
+    }
 
     protected function casts(): array
     {

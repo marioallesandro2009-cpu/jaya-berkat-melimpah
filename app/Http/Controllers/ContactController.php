@@ -7,6 +7,7 @@ use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
 use App\Models\Product;
 use App\Models\SiteSetting;
+use App\Support\LeadSpreadsheet;
 use App\Support\Links;
 use App\Support\SecurityLog;
 use Illuminate\Http\JsonResponse;
@@ -63,10 +64,11 @@ class ContactController extends Controller
     {
         $recipients = SiteSetting::current()->contactRecipients();
         $failed = $recipients === [];
+        $spreadsheet = self::spreadsheet($message);
 
         foreach ($recipients as $recipient) {
             try {
-                Mail::to($recipient)->send(new ContactMessageReceived($message));
+                Mail::to($recipient)->send(new ContactMessageReceived($message, $spreadsheet));
             } catch (Throwable $e) {
                 $failed = true;
                 // Ids and the exception class only: no address, no SMTP text, no message content.
@@ -76,6 +78,21 @@ class ContactController extends Controller
 
         if ($failed) {
             $message->forceFill(['email_failed' => true])->save();
+        }
+    }
+
+    /**
+     * The lead as an Excel file for the email attachment, made once for all recipients. If it cannot be made the
+     * email still goes out, without the attachment (the log has the lead id and the exception class, nothing else).
+     */
+    private static function spreadsheet(ContactMessage $message): ?string
+    {
+        try {
+            return app(LeadSpreadsheet::class)->bytes([$message]);
+        } catch (Throwable $e) {
+            SecurityLog::event('contact.xlsx_failed', ['lead' => $message->id, 'error' => $e::class]);
+
+            return null;
         }
     }
 
