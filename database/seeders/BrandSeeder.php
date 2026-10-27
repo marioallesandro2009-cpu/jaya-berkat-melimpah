@@ -8,9 +8,9 @@ use Illuminate\Database\Seeder;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
- * The company's own brand files: the square emblem (used as the logo, no wordmark), the favicon (the emblem on white),
+ * The company's own brand files: the square emblem (used as the logo, no wordmark), the favicon (the emblem alone on a transparent PNG),
  * the share image (og-brand.jpg) and the 60-second film (with its poster), from database/seeders/images
- * (logo-mark.webp, favicon-brand.webp, ad-film.mp4).
+ * (logo-mark.webp, favicon-brand.png, ad-film.mp4).
  *
  * Safe to run again, also in production (deploy.sh does):
  *  - the logo, the favicon and the share image replace the old demo ones only while the file in the admin is still
@@ -27,13 +27,16 @@ class BrandSeeder extends Seeder
 
     private const RETIRED_POSTERS = ['1218ff157df73c7a9982adf00e209b10'];
 
+    /** The demo favicon.png and the earlier favicon-brand.webp (the emblem on white): replaced by the transparent PNG emblem. */
+    private const RETIRED_FAVICONS = ['6dd019ed1c83a53cbe18a0a6f7de8bd1', '3ff30767a8ebec92a5e83aaaabfed340'];
+
     public function run(): void
     {
         $settings = SiteSetting::current();
 
         $this->replaceDemo($settings, 'logo', 'logo.png', 'logo-mark.webp');
         $this->retireWordmark($settings);
-        $this->replaceDemo($settings, 'favicon', 'favicon.png', 'favicon-brand.webp');
+        $this->replaceSeeded($settings, 'favicon', self::RETIRED_FAVICONS, 'favicon-brand.png');
         $this->replaceDemo($settings, 'og_image', 'og-image.jpg', 'og-brand.jpg');
         $this->addIfEmpty($settings, 'logo_icon', 'logo-mark.webp');
         $this->replaceSeeded($settings, 'ad_video_poster', self::RETIRED_POSTERS, 'ad-film-poster.webp');

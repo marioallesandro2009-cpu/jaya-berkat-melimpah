@@ -134,7 +134,7 @@ Photographs of the species (not of these exact packs: the product pages mark the
 
 ## Brand logos and videos
 
-Supplied by the company (own work, no third-party licence): `logo-mark.webp` (square emblem, used as the logo), `favicon-brand.webp`
+Supplied by the company (own work, no third-party licence): `logo-mark.webp` (square emblem, used as the logo), `favicon-brand.png`
 (the emblem on white), `ad-film.mp4` (the 60 s company film) with `ad-film-poster.webp` (a frame of it), all in
 `database/seeders/images/`. The logos were made transparent (white removed) and shrunk for the web; the film was re-encoded from 1920x1080 / 44 MB to
 1280x720 / 6.7 MB (H.264 + AAC, fast-start) so that it fits the 8 MB upload limit of the hosting.

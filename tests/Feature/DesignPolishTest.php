@@ -101,3 +101,24 @@ it('keeps a film uploaded in the admin when the brand seeder runs again', functi
     $this->seed(BrandSeeder::class);
     expect(SiteSetting::current()->getFirstMedia('ad_video')->file_name)->toBe('ad-film.mp4');
 });
+
+it('uses the emblem alone on a transparent PNG as the favicon, replaces the earlier ones, and keeps an uploaded one', function () {
+    $png = database_path('seeders/images/favicon-brand.png');
+    $image = imagecreatefrompng($png);
+
+    expect(imagesx($image))->toBe(imagesy($image))
+        ->and((imagecolorat($image, 0, 0) >> 24) & 127)->toBe(127);   // the corner is transparent, not white
+
+    $settings = SiteSetting::current();
+    $settings->clearMediaCollection('favicon');
+    $settings->addMedia(database_path('seeders/images/favicon.png'))->preservingOriginal()->toMediaCollection('favicon');   // the old demo one
+
+    $this->seed(BrandSeeder::class);
+    expect(SiteSetting::current()->getFirstMedia('favicon')->file_name)->toBe('favicon-brand.png')
+        ->and(SiteSetting::current()->toFrontend()['favicon']['mime'])->toBe('image/png');
+
+    SiteSetting::current()->clearMediaCollection('favicon');
+    SiteSetting::current()->addMedia($png)->preservingOriginal()->usingFileName('my-icon.png')->toMediaCollection('favicon');
+    $this->seed(BrandSeeder::class);
+    expect(SiteSetting::current()->getFirstMedia('favicon')->file_name)->toBe('my-icon.png');
+});
