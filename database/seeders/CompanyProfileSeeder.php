@@ -19,13 +19,22 @@ use Illuminate\Database\Seeder;
  *    (or edited in the admin) are never touched;
  *  - the history lead text is only filled when it is empty;
  *  - the phone and WhatsApp number are only changed while they still hold the old sample number (or are empty),
- *    and the contact person only while it is empty: a value typed in the admin is kept.
+ *    the office address while it is empty or still the sample one, and the contact person only while it is empty:
+ *    a value typed in the admin is kept.
  */
 class CompanyProfileSeeder extends Seeder
 {
     private const SAMPLE_PHONE = '+62 21 5551 2345';
 
     private const PHONE = '+62 878-8822-3095';
+
+    private const SAMPLE_ADDRESS = 'Jl. Perikanan Raya No. 10
+Jakarta Utara 14440, Indonesia';
+
+    /** The registered office, written formally: the district of the Muara Baru fishing port, North Jakarta. */
+    private const ADDRESS = 'Muara Baru, Penjaringan
+Jakarta Utara 14440
+DKI Jakarta, Indonesia';
 
     private const PERSON = 'Herwin Trisaputra';
 
@@ -119,6 +128,12 @@ class CompanyProfileSeeder extends Seeder
             if (blank($settings->{$field}) || $settings->{$field} === self::SAMPLE_PHONE) {
                 $changes[$field] = self::PHONE;
             }
+        }
+
+        // the address: only while it is empty or still the sample one (line endings from the admin form do not matter)
+        $current = trim(str_replace('', '', (string) $settings->address));
+        if ($current === '' || $current === self::SAMPLE_ADDRESS) {
+            $changes['address'] = self::ADDRESS;
         }
 
         if (blank($settings->contact_person)) {

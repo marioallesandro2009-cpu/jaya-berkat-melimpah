@@ -141,3 +141,18 @@ it('leaves the demo catalogue alone when there are no real products yet', functi
 
     expect(Product::count())->toBe($before);
 });
+
+it('writes the office address formally, replaces only the sample address, and keeps one typed in the admin', function () {
+    expect(SiteSetting::current()->address)->toBe("Muara Baru, Penjaringan\nJakarta Utara 14440\nDKI Jakarta, Indonesia");
+    $this->get('/')->assertOk()->assertSee('Muara Baru, Penjaringan', false)->assertSee('Jakarta Utara 14440', false)->assertDontSee('Jl. Perikanan Raya');
+    $this->get('/llms.txt')->assertSee('Muara Baru, Penjaringan Jakarta Utara 14440 DKI Jakarta, Indonesia', false);
+
+    // an old server still holds the sample address (saved from the admin form, so with CRLF line endings)
+    SiteSetting::query()->update(['address' => "Jl. Perikanan Raya No. 10\r\nJakarta Utara 14440, Indonesia"]);
+    $this->seed(CompanyProfileSeeder::class);
+    expect(SiteSetting::current()->address)->toBe("Muara Baru, Penjaringan\nJakarta Utara 14440\nDKI Jakarta, Indonesia");
+
+    SiteSetting::query()->update(['address' => "Gedung Mina Bahari II Lt. 3\nMuara Baru, Jakarta Utara"]);
+    $this->seed(CompanyProfileSeeder::class);
+    expect(SiteSetting::current()->address)->toBe("Gedung Mina Bahari II Lt. 3\nMuara Baru, Jakarta Utara");
+});
