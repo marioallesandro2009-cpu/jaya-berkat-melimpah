@@ -47,7 +47,7 @@ it('prints a product as a spec sheet: letterhead, print button and contact line'
 it('keeps the sent message in place of the form after a plain (no JavaScript) send', function () {
     $product = Product::query()->firstOrFail();
 
-    $this->followingRedirects()->post('/contact', ['name' => 'Ann', 'email' => 'ann@buyer.test', 'company' => 'Buyer Ltd', 'country' => 'Japan', 'product' => $product->translation('name', 'en')])
+    $this->followingRedirects()->post('/contact', ['name' => 'Ann', 'email' => 'ann@buyer.test', 'company' => 'Buyer Ltd', 'country' => 'Japan', 'product' => $product->translation('name', 'en'), 'message' => 'Please quote 2 tons per month.'])
         ->assertOk()
         ->assertSee('inquiry reveal is-sent', false)
         ->assertSee('Send another inquiry');

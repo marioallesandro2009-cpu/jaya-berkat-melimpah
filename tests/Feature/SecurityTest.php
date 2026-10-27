@@ -16,7 +16,7 @@ beforeEach(fn () => seedSite());
 
 $payload = fn (array $extra = []): array => [
     'name' => 'Ann Buyer', 'email' => 'ann@buyer.test', 'company' => 'Buyer Ltd', 'country' => 'Japan',
-    'product' => 'Yellowfin Tuna Whole', ...$extra,
+    'product' => 'Yellowfin Tuna Whole', 'message' => 'Please quote 2 tons per month.', ...$extra,
 ];
 
 it('sends the standard security headers on every page', function () {
@@ -136,11 +136,11 @@ it('flags the inquiry instead of failing when the email cannot be sent', functio
 
 it('renders the notification mail with every field', function () use ($payload) {
     RateLimiter::clear('contact');
-    $this->postJson('/contact', $payload(['volume' => '5 tons', 'message' => 'Hello']))->assertOk();
+    $this->postJson('/contact', $payload(['volume' => '5 tons', 'message' => 'Hello, please quote.']))->assertOk();
 
     $html = (new ContactMessageReceived(ContactMessage::query()->firstOrFail()))->render();
 
-    expect($html)->toContain('Ann Buyer')->toContain('Japan')->toContain('Yellowfin Tuna Whole')->toContain('5 tons')->toContain('Hello');
+    expect($html)->toContain('Ann Buyer')->toContain('Japan')->toContain('Yellowfin Tuna Whole')->toContain('5 tons')->toContain('Hello, please quote.');
 });
 
 it('never errors on odd category filters and keeps category slugs unique', function () {

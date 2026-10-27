@@ -11,7 +11,7 @@ beforeEach(function () {
 
 $payload = fn (array $extra = []): array => [
     'name' => 'Ann Buyer', 'email' => 'ann@buyer.test', 'company' => 'Buyer Ltd', 'country' => 'Japan',
-    'product' => 'Yellowfin Tuna Whole', ...$extra,
+    'product' => 'Yellowfin Tuna Whole', 'message' => 'Please quote 2 tons per month.', ...$extra,
 ];
 
 it('saves the lead before it emails anyone, and the visitor never waits for the mail', function () use ($payload) {
@@ -43,7 +43,7 @@ it('checks the email, the phone pattern and the length limits', function (array 
 it('answers a plain (no JavaScript) post with a redirect and a flash, and errors in the contact bag', function () use ($payload) {
     $this->post('/contact', $payload())->assertRedirect()->assertSessionHas('contact_status');
 
-    $this->post('/contact', ['name' => 'x'])->assertRedirect()->assertSessionHasErrors(['email', 'company', 'country', 'product'], null, 'contact');
+    $this->post('/contact', ['name' => 'x'])->assertRedirect()->assertSessionHasErrors(['email', 'company', 'country', 'product', 'message'], null, 'contact');
 });
 
 it('pretends success to a bot and keeps nothing: no lead, no email', function () use ($payload) {
@@ -62,4 +62,23 @@ it('limits the sixth inquiry from one visitor within 15 minutes', function () us
     }
     $this->postJson('/contact', $payload())->assertStatus(429);
     expect(ContactMessage::query()->count())->toBe(5);
+});
+
+it('asks for a message of 10 to 3000 characters', function (?string $message) use ($payload) {
+    $extra = $message === null ? [] : ['message' => $message];
+    $request = $payload($extra);
+    if ($message === null) {
+        unset($request['message']);
+    }
+
+    $this->postJson('/contact', $request)->assertStatus(422)->assertJsonValidationErrors(['message']);
+    expect(ContactMessage::query()->count())->toBe(0);
+})->with(['missing' => [null], 'blank' => ['   '], 'too short' => ['Hi there']]);
+
+it('shows the message field as required, outside the folded optional block', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+    $optional = substr($html, strpos($html, '<details class="field-more"'));
+
+    expect($html)->toMatch('/<textarea id="f-message"[^>]*required/')
+        ->and(substr($optional, 0, strpos($optional, '</details>')))->not->toContain('f-message');
 });

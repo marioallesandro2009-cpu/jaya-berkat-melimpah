@@ -52,13 +52,13 @@ it('blocks non-admins from the admin panel', function () {
 it('stores an inquiry and validates required fields', function () {
     $product = Product::query()->first();
 
-    $this->postJson('/contact', ['name' => 'Ann', 'email' => 'ann@buyer.test', 'company' => 'Buyer Ltd', 'country' => 'Japan', 'product' => $product->translation('name', 'en'), 'volume' => '5 tons'])
+    $this->postJson('/contact', ['name' => 'Ann', 'email' => 'ann@buyer.test', 'company' => 'Buyer Ltd', 'country' => 'Japan', 'product' => $product->translation('name', 'en'), 'volume' => '5 tons', 'message' => 'Please quote 2 tons per month.'])
         ->assertOk()->assertJson(['ok' => true]);
 
     $lead = ContactMessage::query()->firstOrFail();
     expect($lead->product_id)->toBe($product->id)->and($lead->country)->toBe('Japan');
 
-    $this->postJson('/id/kontak', ['name' => 'x'])->assertStatus(422)->assertJsonValidationErrors(['email', 'company', 'country', 'product']);
+    $this->postJson('/id/kontak', ['name' => 'x'])->assertStatus(422)->assertJsonValidationErrors(['email', 'company', 'country', 'product', 'message']);
 });
 
 it('ignores the form when the honeypot is filled', function () {

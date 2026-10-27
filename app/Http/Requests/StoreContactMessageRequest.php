@@ -35,7 +35,7 @@ class StoreContactMessageRequest extends FormRequest
             'product' => ['required', 'string', 'max:150'],
             'product_other' => ['nullable', 'string', 'max:150'],
             'volume' => ['nullable', 'string', 'max:120'],
-            'message' => ['nullable', 'string', 'max:3000'],
+            'message' => ['required', 'string', 'min:10', 'max:3000'],
             'items' => ['nullable', 'string', 'max:1500'],
         ];
     }
@@ -51,6 +51,8 @@ class StoreContactMessageRequest extends FormRequest
             'email.email' => __('Please enter a valid email address.'),
             'phone.regex' => __('Please enter a valid phone number.'),
             'company.required' => __('Please enter your company.'),
+            'message.required' => __('Please write your message.'),
+            'message.min' => __('Please write at least 10 characters.'),
             'country.required' => __('Please enter your country.'),
             'product.required' => __('Please choose a product.'),
             '*.max' => __('This field is too long.'),

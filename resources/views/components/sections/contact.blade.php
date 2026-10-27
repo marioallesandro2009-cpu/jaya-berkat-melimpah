@@ -91,6 +91,11 @@
                 <ul class="inquiry-picked-list"></ul>
                 <input type="hidden" name="items" id="f-items" value="">
             </div>
+            <div class="field">
+                <label for="f-message">{{ $texts['form_message'] }}</label>
+                <textarea id="f-message" name="message" rows="4" required minlength="10" maxlength="3000" @if ($field('message')) aria-invalid="true" aria-describedby="e-message" @endif>{{ old('message') }}</textarea>
+                <p class="field-error" id="e-message">{{ $field('message') }}</p>
+            </div>
             {{-- Optional fields: folded on phones by main.js (all open without JavaScript, and whenever one has a value or an error). --}}
             <details class="field-more" open>
                 <summary>{{ $texts['form_more'] }}</summary>
@@ -104,10 +109,6 @@
                         <label for="f-volume">{{ $texts['form_volume'] }} <span class="opt">({{ $texts['form_optional'] }})</span></label>
                         <input id="f-volume" name="volume" type="text" placeholder="{{ $texts['form_volume_placeholder'] }}" value="{{ old('volume') }}">
                     </div>
-                </div>
-                <div class="field">
-                    <label for="f-message">{{ $texts['form_message'] }} <span class="opt">({{ $texts['form_optional'] }})</span></label>
-                    <textarea id="f-message" name="message" rows="4">{{ old('message') }}</textarea>
                 </div>
             </details>
 

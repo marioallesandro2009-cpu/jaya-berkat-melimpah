@@ -76,7 +76,7 @@ it('asks for the fish by Latin or English name when the choice is "Other / multi
     $this->get('/id')->assertOk()->assertSee('Jenis ikan yang tidak ada di daftar');
 
     Mail::fake();
-    $post = fn (array $extra) => $this->postJson('/contact', ['name' => 'Ann Buyer', 'company' => 'Buyer Co', 'email' => 'ann@buyer.test', 'country' => 'Japan', ...$extra]);
+    $post = fn (array $extra) => $this->postJson('/contact', ['name' => 'Ann Buyer', 'company' => 'Buyer Co', 'email' => 'ann@buyer.test', 'country' => 'Japan', 'message' => 'Please quote 2 tons per month.', ...$extra]);
 
     $post(['product' => 'Other / multiple', 'product_other' => 'Plectropomus leopardus (Coral Trout)'])->assertOk();
     $lead = ContactMessage::query()->latest('id')->firstOrFail();
