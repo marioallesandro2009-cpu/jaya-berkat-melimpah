@@ -92,7 +92,7 @@ it('serves species pages and filters the catalogue', function () {
     expect($names($this->get('/products')->getContent()))->toHaveCount(48)
         ->and($names($this->get('/products?species=yellowfin-tuna')->getContent()))->toHaveCount(7)
         ->and($names($this->get('/products?cut=saku')->getContent()))->toHaveCount(7)
-        ->and($names($this->get('/products?storage=fresh')->getContent()))->toHaveCount(7)
+        ->and($names($this->get('/products?storage=fresh')->getContent()))->toHaveCount(9)
         ->and($names($this->get('/products?cut=saku&storage=super_frozen')->getContent()))->toHaveCount(3)
         // odd values never break the page and just show everything
         ->and($names($this->get('/products?species[]=x&cut=%00&grade=nope')->getContent()))->toHaveCount(48);

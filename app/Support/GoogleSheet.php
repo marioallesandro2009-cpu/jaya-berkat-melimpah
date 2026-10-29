@@ -88,6 +88,7 @@ final class GoogleSheet
             'country' => (string) $lead->country,
             'product' => (string) $lead->product_title,
             'product_other' => (string) $lead->product_other,
+            'custom_notes' => (string) $lead->custom_notes,
             'volume' => (string) $lead->volume,
             'message' => (string) $lead->message,
             'locale' => strtoupper((string) $lead->locale),

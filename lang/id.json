@@ -109,6 +109,12 @@
     "optional": "opsional",
     "or chat on WhatsApp": "atau chat via WhatsApp",
     "Other / multiple": "Lainnya / beberapa",
+    "Custom order / other fish": "Pesanan custom / ikan lain",
+    "Fish you are looking for (any name: Latin, English or local)": "Ikan yang Anda cari (nama apa pun: Latin, Inggris, atau lokal)",
+    "e.g. Plectropomus leopardus, Coral Trout or kerapu macan": "Contoh: Plectropomus leopardus, Coral Trout, atau kerapu macan",
+    "Custom order notes": "Catatan pesanan custom",
+    "Size, cut, packing, delivery date, anything special we should know": "Ukuran, potongan, kemasan, tanggal kirim, atau hal khusus lain yang perlu kami ketahui",
+    "Fish type not listed": "Jenis ikan yang tidak ada di daftar",
     "Other products": "Produk lainnya",
     "Our locations": "Lokasi kami",
     "Page not found": "Halaman tidak ditemukan",
@@ -169,7 +175,5 @@
     "Send another inquiry": "Kirim pertanyaan lain",
     "Surface": "Permukaan",
     "Sunlit water": "Perairan terang",
-    "Deep sea": "Laut dalam",
-    "Fish type not listed (Latin or English name)": "Jenis ikan yang tidak ada di daftar (nama Latin atau Inggris)",
-    "e.g. Plectropomus leopardus or Coral Trout": "Contoh: Plectropomus leopardus atau Coral Trout"
+    "Deep sea": "Laut dalam"
 }

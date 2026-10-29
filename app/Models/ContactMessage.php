@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $product_id
  * @property string|null $product_title
  * @property string|null $product_other
+ * @property string|null $custom_notes
  * @property string|null $volume
  * @property string $message
  * @property string $locale
@@ -34,7 +35,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $user_agent
  * @property Carbon|null $created_at
  */
-#[Fillable(['lead_no', 'name', 'email', 'phone', 'company', 'country', 'product_id', 'product_title', 'product_other', 'volume', 'message', 'locale', 'status', 'email_failed', 'sheet_synced_at', 'ip', 'user_agent'])]
+#[Fillable(['lead_no', 'name', 'email', 'phone', 'company', 'country', 'product_id', 'product_title', 'product_other', 'custom_notes', 'volume', 'message', 'locale', 'status', 'email_failed', 'sheet_synced_at', 'ip', 'user_agent'])]
 class ContactMessage extends Model
 {
     public const NEW = 'new';

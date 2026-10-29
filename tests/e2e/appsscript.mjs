@@ -64,6 +64,13 @@ eq('first lead ok', call(lead(1, 10)), { ok: true });
 eq('header row is written first', grid[0], headers);
 eq('first lead is row 2 with No 1', [grid[1][0], grid[1][1]], [1, 10]);
 
+// a column added later: the title row grows, the old rows stay
+call({ ...lead(9, 99), headers: [...headers, 'Catatan custom'], values: [...lead(9, 99).values, 'Size 500 g'] });
+eq('a new column extends the title row', grid[0], [...headers, 'Catatan custom']);
+eq('the new lead has its note in the new column', grid[grid.length - 1][13], 'Size 500 g');
+grid.splice(grid.length - 1, 1);
+grid[0] = grid[0].slice(0, 13);
+
 eq('duplicate ID is skipped', call(lead(1, 10)), { ok: true, duplicate: true });
 eq('no second row for the duplicate', grid.length, 2);
 

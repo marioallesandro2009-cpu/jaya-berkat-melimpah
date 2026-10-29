@@ -224,7 +224,11 @@ Selama masa uji, `bash deploy.sh` mengisi daftar itu dengan `mariorio290@gmail.c
 
 **Riwayat di Google Sheet (opsional, tapi disarankan):** setiap lead juga ditulis otomatis ke satu Google Sheet dengan nomor urut mulai 1. Pasangnya sekali (sekitar 10 menit) mengikuti `docs/google-sheet-leads.md`, lalu isi `GOOGLE_SHEETS_WEBHOOK_URL`, `GOOGLE_SHEETS_SECRET`, dan `GOOGLE_SHEETS_VIEW_URL` di `.env`. Selama kosong, fitur ini mati dan email tetap jalan. Lead yang gagal masuk dikirim ulang tiap 15 menit oleh cron `schedule:run`. Saat sebuah alamat dihapus dari daftar penerima di admin, aksesnya ke Sheet ikut dicabut otomatis (notifikasi hijau, atau kuning bila harus dicabut manual lewat Share).
 
-**Lampiran Excel:** setiap email membawa `pesan-website-{id}.xlsx` (satu baris data, kolom No, ID, waktu WIB, nama, email, telepon, perusahaan, negara, produk, ikan lain, volume, pesan, bahasa). Ini butuh ekstensi PHP `zip`, `xmlreader`, `xmlwriter`, `dom`, `libxml`; `deploy.sh` memeriksanya dan berhenti dengan pesan jelas bila ada yang belum aktif (cPanel → **Select PHP Version → Extensions**, PHP 8.3). Bila file Excel gagal dibuat, email tetap terkirim tanpa lampiran.
+**Lampiran Excel:** setiap email membawa `pesan-website-{id}.xlsx` (satu baris data, kolom No, ID, waktu WIB, nama, email, telepon, perusahaan, negara, produk, ikan lain, volume, pesan, bahasa, catatan custom). Ini butuh ekstensi PHP `zip`, `xmlreader`, `xmlwriter`, `dom`, `libxml`; `deploy.sh` memeriksanya dan berhenti dengan pesan jelas bila ada yang belum aktif (cPanel → **Select PHP Version → Extensions**, PHP 8.3). Bila file Excel gagal dibuat, email tetap terkirim tanpa lampiran.
+
+**Karyawan keluar:** lihat `docs/karyawan-keluar.md` (Akses → Akun Admin → Cabut akses, daftar penerima, Google Sheet, checklist hari-H). Pesan uji dihapus dengan `php artisan leads:clear`.
+
+**Pesanan custom:** pengunjung yang memilih "Pesanan custom / ikan lain" di form mengisi nama ikan (nama apa pun) dan catatan custom (ukuran, potongan, kemasan, tanggal kirim). Keduanya ikut di email, Excel, Google Sheet (kolom N "Catatan custom"), dan halaman pesan di admin. Pada Google Sheet yang sudah dipasang, pasang Apps Script versi terbaru (judul kolom N ditambahkan otomatis).
 
 **6. Tes:**
 1. Buka situs, kirim pesan lewat form Kontak dengan email Anda sendiri.

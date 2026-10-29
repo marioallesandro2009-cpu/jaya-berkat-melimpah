@@ -3,9 +3,9 @@
 Setiap pesan dari formulir Kontak otomatis ditulis ke satu Google Sheet sebagai **riwayat**: nomor urut mulai dari **1**,
 sesuai urutan masuk (1, 2, 3, ...). Isinya sama, dengan urutan kolom yang sama, dengan lampiran Excel di email:
 
-| A | B | C | D | E | F | G | H | I | J | K | L | M |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| No | ID | Diterima (WIB) | Nama | Email | Telepon | Perusahaan | Negara | Produk | Ikan lain | Volume | Pesan | Bahasa |
+| A | B | C | D | E | F | G | H | I | J | K | L | M | N |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| No | ID | Diterima (WIB) | Nama | Email | Telepon | Perusahaan | Negara | Produk | Ikan lain | Volume | Pesan | Bahasa | Catatan custom |
 
 IP dan browser pengunjung **tidak pernah** dikirim ke Sheet.
 
@@ -92,8 +92,9 @@ function append_(body) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
 
-  // baris judul (dibuat sekali; urutan kolom mengikuti kiriman situs, yaitu sama dengan file Excel)
-  if (sheet.getLastRow() === 0) {
+  // baris judul (dibuat sekali; urutan kolom mengikuti kiriman situs, yaitu sama dengan file Excel).
+  // Bila situs menambah kolom baru, baris judul diperpanjang; baris lama dibiarkan.
+  if (sheet.getLastRow() === 0 || sheet.getLastColumn() < body.headers.length) {
     sheet.getRange(1, 1, 1, body.headers.length).setValues([body.headers]).setFontWeight('bold')
       .setBackground('#0d4863').setFontColor('#ffffff');
     sheet.setFrozenRows(1);

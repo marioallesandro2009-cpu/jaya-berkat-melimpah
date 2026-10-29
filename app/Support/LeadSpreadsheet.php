@@ -38,6 +38,7 @@ class LeadSpreadsheet
         'Volume' => 18,
         'Pesan' => 70,
         'Bahasa' => 9,
+        'Catatan custom' => 50,
     ];
 
     /**
@@ -99,6 +100,7 @@ class LeadSpreadsheet
             (string) $lead->volume,
             (string) $lead->message,
             strtoupper((string) $lead->locale),
+            (string) $lead->custom_notes,
         ];
     }
 

@@ -1,6 +1,9 @@
 <?php
 
+use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
+use App\Support\GoogleSheet;
+use App\Support\LeadSpreadsheet;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -81,4 +84,31 @@ it('shows the message field as required, outside the folded optional block', fun
 
     expect($html)->toMatch('/<textarea id="f-message"[^>]*required/')
         ->and(substr($optional, 0, strpos($optional, '</details>')))->not->toContain('f-message');
+});
+
+it('takes the notes of a custom order only with the custom option, and keeps their line breaks', function () use ($payload) {
+    $this->postJson('/contact', $payload(['product' => 'Other / multiple', 'product_other' => 'Kerapu macan', 'custom_notes' => "Size 500-800 g\r\nIQF, 10 kg carton\x00\nDeliver in March"]))->assertOk();
+    $this->postJson('/contact', $payload(['product' => 'Yellowfin Tuna Whole', 'product_other' => 'Ignored', 'custom_notes' => 'Ignored too']))->assertOk();
+
+    [$custom, $plain] = ContactMessage::query()->orderBy('id')->get()->all();
+    expect($custom->product_other)->toBe('Kerapu macan')
+        ->and($custom->custom_notes)->toBe("Size 500-800 g\nIQF, 10 kg carton \nDeliver in March")
+        ->and($plain->product_other)->toBeNull()->and($plain->custom_notes)->toBeNull();
+
+    $this->postJson('/contact', $payload(['product' => 'Other / multiple', 'custom_notes' => str_repeat('n', 1001)]))->assertStatus(422)->assertJsonValidationErrors(['custom_notes']);
+});
+
+it('shows the custom order in the email, the Excel file and the sheet payload', function () {
+    $lead = ContactMessage::query()->create([
+        'name' => 'Ann Buyer', 'email' => 'ann@buyer.test', 'company' => 'Buyer Ltd', 'country' => 'Japan', 'product_title' => 'Other / multiple',
+        'product_other' => 'Kerapu macan', 'custom_notes' => "=HYPERLINK(\"x\")\nBlast frozen", 'message' => 'Please quote.', 'locale' => 'en',
+    ]);
+
+    $html = (new ContactMessageReceived($lead))->render();
+    expect($html)->toContain('Kerapu macan')->toContain('Catatan pesanan custom')->toContain('Blast frozen');
+
+    $values = LeadSpreadsheet::values($lead);
+    expect(array_keys(LeadSpreadsheet::COLUMNS))->toHaveCount(count($values))->and(array_keys(LeadSpreadsheet::COLUMNS)[13])->toBe('Catatan custom')
+        ->and($values[13])->toContain('Blast frozen')
+        ->and(GoogleSheet::payload($lead)['custom_notes'])->toContain('Blast frozen');
 });

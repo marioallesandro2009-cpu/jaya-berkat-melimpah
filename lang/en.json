@@ -170,6 +170,10 @@
     "Surface": "Surface",
     "Sunlit water": "Sunlit water",
     "Deep sea": "Deep sea",
-    "Fish type not listed (Latin or English name)": "Fish type not listed (Latin or English name)",
-    "e.g. Plectropomus leopardus or Coral Trout": "e.g. Plectropomus leopardus or Coral Trout"
+    "Custom order / other fish": "Custom order / other fish",
+    "Fish you are looking for (any name: Latin, English or local)": "Fish you are looking for (any name: Latin, English or local)",
+    "e.g. Plectropomus leopardus, Coral Trout or kerapu macan": "e.g. Plectropomus leopardus, Coral Trout or kerapu macan",
+    "Custom order notes": "Custom order notes",
+    "Size, cut, packing, delivery date, anything special we should know": "Size, cut, packing, delivery date, anything special we should know",
+    "Fish type not listed": "Fish type not listed"
 }

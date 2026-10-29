@@ -34,6 +34,7 @@ class StoreContactMessageRequest extends FormRequest
             'country' => ['required', 'string', 'max:100'],
             'product' => ['required', 'string', 'max:150'],
             'product_other' => ['nullable', 'string', 'max:150'],
+            'custom_notes' => ['nullable', 'string', 'max:1000'],
             'volume' => ['nullable', 'string', 'max:120'],
             'message' => ['required', 'string', 'min:10', 'max:3000'],
             'items' => ['nullable', 'string', 'max:1500'],

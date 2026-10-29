@@ -45,6 +45,8 @@ class ContactController extends Controller
             'product_title' => $name,
             // only meaningful when "Other / multiple" was chosen: the fish asked for, by Latin or English name
             'product_other' => $name === 'Other / multiple' ? $this->clean($data['product_other'] ?? null) : null,
+            // the notes of a custom order keep their line breaks
+            'custom_notes' => $name === 'Other / multiple' ? $this->notes($data['custom_notes'] ?? null) : null,
             'volume' => $this->clean($data['volume'] ?? null),
             'message' => $this->composeMessage($data['items'] ?? null, $data['message'] ?? null),
             'locale' => app()->getLocale(),
@@ -125,6 +127,16 @@ class ContactController extends Controller
         }
 
         return "Products of interest:\n- ".implode("\n- ", $lines).($note !== null ? "\n\n".$note : '');
+    }
+
+    /**
+     * Free text for the team: line breaks stay, other control characters go.
+     */
+    private function notes(?string $value): ?string
+    {
+        $value = trim((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', ' ', str_replace(["\r\n", "\r"], "\n", (string) $value)));
+
+        return $value === '' ? null : $value;
     }
 
     /**

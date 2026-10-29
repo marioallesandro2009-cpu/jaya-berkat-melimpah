@@ -38,11 +38,11 @@ class CommoditySeeder extends Seeder
         'octopus' => 'p-octopus', 'cuttlefish' => 'p-cuttlefish', 'squid' => 'p-squid', 'eel' => 'p-eel',
         'red-snapper-iqf' => 'sp-red-snapper', 'white-snapper' => 'p-white-snapper', 'king-snapper' => 'p-king-snapper', 'grouper' => 'p-grouper',
         'emperor' => 'p-emperor', 'sweetlip' => 'p-sweetlip', 'parrotfish' => 'p-parrotfish',
-        'yellowfin-tuna-iqf' => 'sp-yellowfin-tuna', 'skipjack-tuna' => 'p-skipjack-tuna',
+        'yellowfin-tuna-fresh' => 'sp-yellowfin-tuna', 'skipjack-tuna-fresh' => 'p-skipjack-tuna',
     ];
 
     /** The ones the showcase view opens with. */
-    private const FEATURED = ['lobster', 'mud-crab', 'white-vannamei', 'octopus', 'grouper', 'yellowfin-tuna-iqf'];
+    private const FEATURED = ['lobster', 'mud-crab', 'white-vannamei', 'octopus', 'grouper', 'yellowfin-tuna-fresh'];
 
     /** @var array<string, array<string, mixed>> */
     private array $images = [];
@@ -77,6 +77,7 @@ class CommoditySeeder extends Seeder
         'Whole Cleaned - Ball type' => 'Utuh, dibersihkan: tipe bola',
         'Frozen' => 'Beku',
         'IQF' => 'IQF (beku individual)',
+        'Fresh (chilled)' => 'Segar (chilled)',
         'Block Frozen' => 'Beku blok',
         'IVP (Skin-on Fillet)' => 'IVP (fillet dengan kulit)',
     ];
@@ -127,11 +128,11 @@ class CommoditySeeder extends Seeder
             'emperor' => [...$fish, 'Emperor', 'Lethrinidae', self::FISH_PROCESS, ['IQF'], ['100 g and up', '100 g ke atas'], []],
             'sweetlip' => [...$fish, 'Sweetlip', 'Haemulidae', self::FISH_PROCESS, ['IQF'], ['100 g and up', '100 g ke atas'], []],
             'parrotfish' => [...$fish, 'Parrotfish', 'Scaridae', self::FISH_PROCESS, ['IQF'], ['100 g and up', '100 g ke atas'], []],
-            'yellowfin-tuna-iqf' => ['tuna', 'yellowfin-tuna', 'Yellowfin Tuna (IQF)', 'Thunnus albacares', self::FISH_PROCESS, ['IQF'], ['20U-40U (whole round)', '20U-40U (utuh)'], [
+            'yellowfin-tuna-fresh' => ['tuna', 'yellowfin-tuna', 'Yellowfin Tuna (Fresh)', 'Thunnus albacares', self::FISH_PROCESS, ['Fresh (chilled)'], ['20U-40U (whole round)', '20U-40U (utuh)'], [
                 [['Loin pack', 'Kemasan loin'], ['1-1.5 kg', '1-1,5 kg']],
                 [['Saku / steak', 'Saku / steak'], ['100 g and up', '100 g ke atas']],
             ]],
-            'skipjack-tuna' => ['tuna', null, 'Skipjack Tuna', 'Katsuwonus pelamis', self::FISH_PROCESS, ['IQF'], ['2U-4U (whole round)', '2U-4U (utuh)'], []],
+            'skipjack-tuna-fresh' => ['tuna', 'skipjack-tuna', 'Skipjack Tuna (Fresh)', 'Katsuwonus pelamis', self::FISH_PROCESS, ['Fresh (chilled)'], ['2U-4U (whole round)', '2U-4U (utuh)'], []],
         ];
     }
 
@@ -173,6 +174,8 @@ class CommoditySeeder extends Seeder
             $this->moveRedSnapper($categories['coral-fish']);
         }
 
+        $this->retireIqfTuna();
+
         $i = 0;
 
         foreach ($this->products() as $slug => [$categorySlug, $speciesSlug, $name, $scientific, $processes, $freezing, $size, $extra]) {
@@ -193,6 +196,30 @@ class CommoditySeeder extends Seeder
             // a photo is only added where there is none: one uploaded in the admin is never replaced
             if (! $product->is_sample) {
                 $this->photo($product, $species, self::PHOTOS[$slug] ?? null);
+            }
+        }
+    }
+
+    /** The tuna was first seeded as IQF; it is supplied fresh. */
+    private const FRESH_TUNA = ['yellowfin-tuna-iqf' => 'yellowfin-tuna-fresh', 'skipjack-tuna' => 'skipjack-tuna-fresh'];
+
+    /**
+     * Turns the earlier IQF tuna rows into the fresh ones (new slug, specification written again by the loop below).
+     * Only a row still carrying the seeded "IQF" is touched: one an admin changed is left alone.
+     */
+    private function retireIqfTuna(): void
+    {
+        foreach (self::FRESH_TUNA as $old => $new) {
+            $product = Product::query()->where('slug', $old)->first();
+
+            if (! $product || $product->is_sample || Product::query()->where('slug', $new)->exists()) {
+                continue;
+            }
+
+            $seeded = collect((array) $product->specs)->contains(fn (array $row): bool => ($row['value']['en'] ?? null) === 'IQF');
+
+            if ($seeded) {
+                $product->update(['slug' => $new, 'specs' => null]);
             }
         }
     }
@@ -282,15 +309,22 @@ class CommoditySeeder extends Seeder
             $rows[] = $row;
         }
 
+        $fresh = in_array('Fresh (chilled)', $freezing, true);
+
         $rows[] = [['Count type', 'Jenis hitungan'], self::COUNT];
-        $rows[] = [['Glazing', 'Glazing'], self::GLAZING];
+
+        // glazing is an ice coat on frozen fish: it does not apply to fresh fish
+        if (! $fresh) {
+            $rows[] = [['Glazing', 'Glazing'], self::GLAZING];
+        }
+
         $rows[] = [['Minimum order (MOQ)', 'Pesanan minimum (MOQ)'], self::MOQ];
         $rows[] = [['Packaging', 'Kemasan'], self::PACKAGING];
 
         $specs = array_map(fn (array $r): array => ['label' => ['en' => $r[0][0], 'id' => $r[0][1]], 'value' => ['en' => $r[1][0], 'id' => $r[1][1]]], $rows);
 
-        $introEn = "{$name} ({$scientific}), supplied frozen. Process types: {$en($processes)}. Minimum order 1 FCL (20 ft container); size, packing, count type and glazing follow your inquiry.";
-        $introId = "{$name} ({$scientific}), dipasok beku. Jenis olahan: {$id($processes)}. Pesanan minimum 1 FCL (kontainer 20 ft); ukuran, kemasan, jenis hitungan, dan glazing mengikuti permintaan Anda.";
+        $introEn = "{$name} ({$scientific}), supplied ".($fresh ? 'fresh (chilled, never frozen)' : 'frozen').". Process types: {$en($processes)}. Minimum order 1 FCL (20 ft container); size, packing, count type".($fresh ? '' : ' and glazing').' follow your inquiry.';
+        $introId = "{$name} ({$scientific}), dipasok ".($fresh ? 'segar (chilled, tidak dibekukan)' : 'beku').". Jenis olahan: {$id($processes)}. Pesanan minimum 1 FCL (kontainer 20 ft); ukuran, kemasan, jenis hitungan".($fresh ? ' ' : ', dan glazing ').'mengikuti permintaan Anda.';
         $listEn = '<ul>'.implode('', array_map(fn (string $t): string => '<li>'.e($t).'</li>', $processes)).'</ul>';
         $listId = '<ul>'.implode('', array_map(fn (string $t): string => '<li>'.e(self::TERMS[$t] ?? $t).'</li>', $processes)).'</ul>';
         $freezeEn = $en($freezing);
@@ -304,12 +338,12 @@ class CommoditySeeder extends Seeder
             'description' => ['en' => $introEn, 'id' => $introId],
             'intro' => ['en' => $introEn, 'id' => $introId],
             'content' => [
-                'en' => "<p>Process types:</p>{$listEn}<p>Freezing method: ".e($freezeEn).'. Packed in an eco-friendly, food-grade vacuum plastic bag. Minimum order 1 FCL (20 ft container). Size, packing, count type (real or frozen) and glazing (80% or 90% deglazed) are agreed per inquiry.</p>',
-                'id' => "<p>Jenis olahan:</p>{$listId}<p>Metode pembekuan: ".e($freezeId).'. Dikemas dalam kantong plastik vakum yang ramah lingkungan dan food-grade. Pesanan minimum 1 FCL (kontainer 20 ft). Ukuran, kemasan, jenis hitungan (real atau frozen), dan glazing (80% atau 90% deglazed) disepakati per permintaan.</p>',
+                'en' => "<p>Process types:</p>{$listEn}<p>Freezing method: ".e($freezeEn).'. Packed in an eco-friendly, food-grade vacuum plastic bag. Minimum order 1 FCL (20 ft container). Size, packing, count type (real or frozen)'.($fresh ? '' : ' and glazing (80% or 90% deglazed)').' are agreed per inquiry.</p>',
+                'id' => "<p>Jenis olahan:</p>{$listId}<p>Metode pembekuan: ".e($freezeId).'. Dikemas dalam kantong plastik vakum yang ramah lingkungan dan food-grade. Pesanan minimum 1 FCL (kontainer 20 ft). Ukuran, kemasan, jenis hitungan (real atau frozen)'.($fresh ? '' : ', dan glazing (80% atau 90% deglazed)').' disepakati per permintaan.</p>',
             ],
             'image_alt' => ['en' => $name, 'id' => $name],
-            'freezing_method' => 'frozen',
-            'temperature' => null,
+            'freezing_method' => $fresh ? 'fresh' : 'frozen',
+            'temperature' => $fresh ? '0 to 4°C' : null,
             'sashimi_grade' => null,   // a sashimi grading is not part of the brochure
             'origin' => 'Indonesia',
             'packaging' => 'Vacuum plastic bag',

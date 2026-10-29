@@ -21,9 +21,14 @@ class ContactMessageInfolist
                     TextEntry::make('company')->label('Perusahaan')->default('-'),
                     TextEntry::make('country')->label('Negara')->default('-'),
                     TextEntry::make('product_title')->label('Produk diminati')->default('-'),
-                    TextEntry::make('product_other')->label('Jenis ikan lainnya (nama Latin / Inggris)')->default('-'),
+                    TextEntry::make('product_other')->label('Jenis ikan yang dicari (nama apa pun)')->default('-'),
                     TextEntry::make('volume')->label('Perkiraan volume')->default('-'),
                     TextEntry::make('locale')->label('Bahasa asal')->formatStateUsing(fn (string $state): string => strtoupper($state)),
+                ]),
+            Section::make('Catatan pesanan custom')
+                ->visible(fn (ContactMessage $record): bool => filled($record->custom_notes))
+                ->schema([
+                    TextEntry::make('custom_notes')->hiddenLabel()->html()->formatStateUsing(fn (?string $state): string => nl2br(e((string) $state))),
                 ]),
             Section::make('Pesan')
                 ->schema([

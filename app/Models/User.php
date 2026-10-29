@@ -7,6 +7,7 @@ use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -20,6 +21,8 @@ use Illuminate\Support\Carbon;
  * @property string $password
  * @property string|null $remember_token
  * @property bool $is_admin
+ * @property Carbon|null $access_revoked_at
+ * @property Carbon|null $access_expires_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -37,7 +40,36 @@ class User extends Authenticatable implements FilamentUser
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $panel->getId() === 'admin' && $this->is_admin;
+        return $panel->getId() === 'admin' && $this->hasPanelAccess();
+    }
+
+    /** An administrator whose access was not revoked and has not run out. Checked on every request to the panel. */
+    public function hasPanelAccess(): bool
+    {
+        return $this->is_admin && $this->access_revoked_at === null && ($this->access_expires_at === null || $this->access_expires_at->isFuture());
+    }
+
+    /** 'active', 'limited' (active until a date), 'expired', 'revoked' or 'none' (not an administrator). */
+    public function accessStatus(): string
+    {
+        return match (true) {
+            ! $this->is_admin => 'none',
+            $this->access_revoked_at !== null => 'revoked',
+            $this->access_expires_at !== null && $this->access_expires_at->isPast() => 'expired',
+            $this->access_expires_at !== null => 'limited',
+            default => 'active',
+        };
+    }
+
+    /**
+     * Administrators who can enter the panel right now.
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeActiveAdmins(Builder $query): void
+    {
+        $query->where('is_admin', true)->whereNull('access_revoked_at')
+            ->where(fn (Builder $q) => $q->whereNull('access_expires_at')->orWhere('access_expires_at', '>', now()));
     }
 
     /**
@@ -51,6 +83,8 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'access_revoked_at' => 'datetime',
+            'access_expires_at' => 'datetime',
         ];
     }
 }

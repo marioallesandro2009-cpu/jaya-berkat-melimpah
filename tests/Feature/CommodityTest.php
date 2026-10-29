@@ -20,7 +20,7 @@ it('lists the brochure products in their groups, first on the page', function ()
 
     expect($groups)->toBe(['lobsters-crabs', 'shrimp', 'cephalopods-eel', 'coral-fish', 'tuna']);
 
-    foreach (['Lobster', 'Slipper Lobster', 'Mud Crab', 'White Vannamei Shrimp', 'Octopus', 'Cuttlefish', 'Squid', 'Eel', 'Red Snapper (IQF)', 'White Snapper', 'King Snapper', 'Grouper', 'Emperor', 'Sweetlip', 'Parrotfish', 'Yellowfin Tuna (IQF)', 'Skipjack Tuna'] as $name) {
+    foreach (['Lobster', 'Slipper Lobster', 'Mud Crab', 'White Vannamei Shrimp', 'Octopus', 'Cuttlefish', 'Squid', 'Eel', 'Red Snapper (IQF)', 'White Snapper', 'King Snapper', 'Grouper', 'Emperor', 'Sweetlip', 'Parrotfish', 'Yellowfin Tuna (Fresh)', 'Skipjack Tuna (Fresh)'] as $name) {
         $product = Product::query()->get()->first(fn (Product $p): bool => $p->translation('name', 'en') === $name);
 
         expect($product)->not->toBeNull($name)->and($product->is_sample)->toBeFalse();
@@ -32,7 +32,7 @@ it('lists the brochure products in their groups, first on the page', function ()
 
 it('carries the brochure specifications, in both languages', function () {
     $this->get('/products/lobster')->assertOk()->assertSee('Panulirus polyphagus')->assertSee('Head On Shell On (HOSO)')->assertSee('Peeled Undeveined/Deveined Tail-Off')->assertSee('80% or 90% deglazed');
-    $this->get('/products/skipjack-tuna')->assertOk()->assertSee('2U-4U (whole round)')->assertSee('Fillet Boneless Skinless');
+    $this->get('/products/skipjack-tuna-fresh')->assertOk()->assertSee('2U-4U (whole round)')->assertSee('Fillet Boneless Skinless');
     $this->get('/products/white-vannamei')->assertOk()->assertSee('6 x 1.8 kg')->assertSee('Penaeus vannamei');
     $this->get('/id/produk/lobster')->assertOk()->assertSee('Jenis olahan')->assertSee('Pesanan minimum');
 });
@@ -72,8 +72,8 @@ it('shows the real leadership, history and contact person', function () {
 });
 
 it('asks for the fish by Latin or English name when the choice is "Other / multiple"', function () {
-    $this->get('/')->assertOk()->assertSee('id="f-product-other"', false)->assertSee('Fish type not listed (Latin or English name)');
-    $this->get('/id')->assertOk()->assertSee('Jenis ikan yang tidak ada di daftar');
+    $this->get('/')->assertOk()->assertSee('id="f-product-other"', false)->assertSee('Fish you are looking for (any name: Latin, English or local)')->assertSee('Custom order notes');
+    $this->get('/id')->assertOk()->assertSee('Ikan yang Anda cari (nama apa pun: Latin, Inggris, atau lokal)')->assertSee('Catatan pesanan custom');
 
     Mail::fake();
     $post = fn (array $extra) => $this->postJson('/contact', ['name' => 'Ann Buyer', 'company' => 'Buyer Co', 'email' => 'ann@buyer.test', 'country' => 'Japan', 'message' => 'Please quote 2 tons per month.', ...$extra]);
@@ -155,4 +155,28 @@ it('writes the office address formally, replaces only the sample address, and ke
     SiteSetting::query()->update(['address' => "Gedung Mina Bahari II Lt. 3\nMuara Baru, Jakarta Utara"]);
     $this->seed(CompanyProfileSeeder::class);
     expect(SiteSetting::current()->address)->toBe("Gedung Mina Bahari II Lt. 3\nMuara Baru, Jakarta Utara");
+});
+
+it('supplies the tuna fresh, never IQF, and turns an earlier IQF tuna into the fresh one', function () {
+    foreach (['yellowfin-tuna-fresh' => 'Yellowfin Tuna (Fresh)', 'skipjack-tuna-fresh' => 'Skipjack Tuna (Fresh)'] as $slug => $name) {
+        $tuna = Product::query()->where('slug', $slug)->firstOrFail();
+
+        expect($tuna->translation('name', 'en'))->toBe($name)->and($tuna->freezing_method)->toBe('fresh')
+            ->and(json_encode($tuna->specs))->toContain('Fresh (chilled)')->not->toContain('IQF')->not->toContain('Glazing')
+            ->and(json_encode($tuna->content))->not->toContain('glazing');
+        $this->get('/products/'.$slug)->assertOk()->assertSee('Fresh (chilled)')->assertDontSee('IQF');
+    }
+
+    expect(Product::query()->whereIn('slug', ['yellowfin-tuna-iqf', 'skipjack-tuna'])->exists())->toBeFalse();
+
+    // a server seeded before: the IQF rows become the fresh ones, once, on the next deploy
+    $old = Product::query()->where('slug', 'yellowfin-tuna-fresh')->firstOrFail();
+    $old->update(['slug' => 'yellowfin-tuna-iqf', 'freezing_method' => 'frozen', 'specs' => [['label' => ['en' => 'Freezing method', 'id' => 'Metode pembekuan'], 'value' => ['en' => 'IQF', 'id' => 'IQF']]]]);
+
+    $this->seed(CommoditySeeder::class);
+
+    expect(Product::query()->where('slug', 'yellowfin-tuna-iqf')->exists())->toBeFalse()
+        ->and(Product::query()->where('slug', 'yellowfin-tuna-fresh')->count())->toBe(1)
+        ->and(Product::query()->where('slug', 'yellowfin-tuna-fresh')->value('id'))->toBe($old->id)
+        ->and(Product::query()->where('slug', 'yellowfin-tuna-fresh')->firstOrFail()->freezing_method)->toBe('fresh');
 });
