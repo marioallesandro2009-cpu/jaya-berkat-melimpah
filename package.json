@@ -6,7 +6,8 @@
     "scripts": {
         "build": "node scripts/minify-assets.mjs",
         "test:e2e": "node tests/e2e/smoke.mjs",
-        "test:a11y": "node tests/e2e/a11y.mjs"
+        "test:a11y": "node tests/e2e/a11y.mjs",
+        "test:appsscript": "node tests/e2e/appsscript.mjs"
     },
     "devDependencies": {
         "axe-core": "^4.10.3",

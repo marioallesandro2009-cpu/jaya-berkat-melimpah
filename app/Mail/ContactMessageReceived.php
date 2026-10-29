@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\ContactMessage;
 use App\Models\SiteSetting;
+use App\Support\GoogleSheet;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Attachment;
@@ -53,7 +54,7 @@ class ContactMessageReceived extends Mailable
     {
         return new Content(
             markdown: 'mail.contact-message',
-            with: ['lead' => $this->lead, 'localeName' => strtoupper($this->lead->locale)],
+            with: ['lead' => $this->lead, 'localeName' => strtoupper($this->lead->locale), 'sheetUrl' => GoogleSheet::viewUrl()],
         );
     }
 }

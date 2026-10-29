@@ -41,6 +41,16 @@ return [
         'model' => env('TRANSLATION_MODEL'),
     ],
 
+    /*
+    | The lead history in a Google Sheet (Apps Script web app, see docs/google-sheet-leads.md). Empty webhook = off.
+    | view_url is the address of the sheet, for the "Open Google Sheet" button in the email (docs.google.com only).
+    */
+    'google_sheets' => [
+        'webhook_url' => env('GOOGLE_SHEETS_WEBHOOK_URL'),
+        'secret' => env('GOOGLE_SHEETS_SECRET'),
+        'view_url' => env('GOOGLE_SHEETS_VIEW_URL'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

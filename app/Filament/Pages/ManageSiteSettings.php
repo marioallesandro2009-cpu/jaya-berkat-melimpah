@@ -6,6 +6,7 @@ use App\Filament\Support\Translatable;
 use App\Models\SiteSetting;
 use App\Support\ColorContrast;
 use App\Support\FrontendData;
+use App\Support\GoogleSheet;
 use App\Support\ImageConversions;
 use App\Support\ImageUpload;
 use App\Support\Locales;
@@ -354,6 +355,7 @@ class ManageSiteSettings extends Page
 
         $state = $this->form->getState();
         $state['contact_recipients'] = self::parseRecipients((string) ($state['contact_recipients'] ?? ''));
+        $removed = self::removedRecipients((array) $record->contact_recipients, $state['contact_recipients']);
 
         $record->update($state);
 
@@ -363,6 +365,9 @@ class ManageSiteSettings extends Page
             ->success()
             ->title('Pengaturan disimpan')
             ->send();
+
+        // someone taken off the list (left the company, was dismissed) must not keep reading the lead history either
+        self::revokeSheetAccess($removed);
 
         // Colours are saved anyway; the admin decides whether to adjust them.
         $failures = ColorContrast::failures($record->brandColors());
@@ -430,6 +435,46 @@ class ManageSiteSettings extends Page
                 }
             }
         };
+    }
+
+    /**
+     * The addresses that were on the list and are not any more (compared without regard to case).
+     *
+     * @param  array<int, mixed>  $before
+     * @param  list<string>  $after
+     * @return list<string>
+     */
+    private static function removedRecipients(array $before, array $after): array
+    {
+        $keep = array_map('mb_strtolower', $after);
+
+        return array_values(array_unique(array_filter(
+            array_map(fn (mixed $email): string => mb_strtolower(trim((string) $email)), $before),
+            fn (string $email): bool => $email !== '' && ! in_array($email, $keep, true),
+        )));
+    }
+
+    /**
+     * Takes each removed address out of the Google Sheet's "Share" list. The settings are already saved whatever
+     * happens here: a green note when Google did it, a yellow one that stays until closed when it did not (then
+     * the access has to be taken away by hand, in the sheet's Share dialog).
+     *
+     * @param  list<string>  $removed
+     */
+    private static function revokeSheetAccess(array $removed): void
+    {
+        if ($removed === [] || ! GoogleSheet::enabled()) {
+            return;
+        }
+
+        foreach ($removed as $email) {
+            if (GoogleSheet::revoke($email)) {
+                Notification::make()->success()->title('Akses Google Sheet dicabut')->body($email.' tidak lagi bisa membuka riwayat leads di Google Sheet.')->send();
+            } else {
+                Notification::make()->warning()->persistent()->title('Akses Google Sheet belum dicabut')
+                    ->body($email.' sudah dihapus dari penerima, tetapi aksesnya ke Google Sheet gagal dicabut otomatis. Cabut manual lewat tombol Bagikan (Share) di Google Sheet.')->send();
+            }
+        }
     }
 
     /**

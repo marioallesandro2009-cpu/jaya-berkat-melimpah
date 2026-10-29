@@ -7,6 +7,7 @@ use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
 use App\Models\Product;
 use App\Models\SiteSetting;
+use App\Support\GoogleSheet;
 use App\Support\LeadSpreadsheet;
 use App\Support\Links;
 use App\Support\SecurityLog;
@@ -79,6 +80,9 @@ class ContactController extends Controller
         if ($failed) {
             $message->forceFill(['email_failed' => true])->save();
         }
+
+        // the history sheet comes after the email and does not depend on it; it never throws (a failed call is retried by leads:sync-sheet)
+        GoogleSheet::sync($message);
     }
 
     /**

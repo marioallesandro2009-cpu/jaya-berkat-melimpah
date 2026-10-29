@@ -58,6 +58,9 @@ jobs:
       - name: Install front-end dependencies
         run: npm ci
 
+      - name: Google Sheet script in docs/google-sheet-leads.md (against a fake sheet)
+        run: npm run test:appsscript
+
       - name: Built assets are up to date (npm run build changes nothing)
         run: |
           npm run build

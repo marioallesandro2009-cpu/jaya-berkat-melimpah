@@ -30,5 +30,11 @@
 {{ __('Reply to :name', ['name' => $lead->name]) }}
 </x-mail::button>
 
+@if ($sheetUrl)
+<x-mail::button :url="$sheetUrl" color="success">
+{{ __('Open Google Sheet') }}
+</x-mail::button>
+@endif
+
 {{ __('You can also press Reply on this email: it goes straight to the sender.') }}
 </x-mail::message>
