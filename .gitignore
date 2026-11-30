@@ -11,6 +11,14 @@
 *.key
 *.pem
 
+# Internal deploy and security documents: kept on the owner's machine only, never in the repository
+/SECURITY_AUDIT.md
+/SECURITY_CHECKLIST_DEPLOY.md
+/DEPLOY.md
+/DEPLOY_TANPA_SSH.md
+/GO_LIVE_CHECKLIST.md
+/docs/karyawan-keluar.md
+
 # Local databases (the dev admin account and sample data live here)
 /database/*.sqlite
 /database/*.sqlite-journal

@@ -97,14 +97,12 @@ Set `FORCE_HTTPS=true` dan `CSP_MODE=enforce` setelah SSL aktif.
 
 ## Dokumen deploy dan keamanan
 
-| Dokumen | Isi |
+Panduan deploy, audit keamanan, dan prosedur pencabutan akses bersifat internal: tidak disimpan di
+repositori ini. Minta salinannya kepada pemilik proyek.
+
+| Berkas | Isi |
 | --- | --- |
-| `GO_LIVE_CHECKLIST.md` | urutan deploy pertama (5 langkah, tidak boleh dibalik) |
-| `DEPLOY.md` | penjelasan lengkap: setup cPanel, update rutin, troubleshooting, backup, Cloudflare |
-| `SECURITY_AUDIT.md` | kontrol keamanan, status, dan tes yang membuktikannya |
-| `SECURITY_CHECKLIST_DEPLOY.md` | hal manual di luar kode (2FA hosting, backup luar server, uji pasca-deploy) |
 | `.env.production.example` | template `.env` produksi (MySQL, SMTP, `CSP_MODE`) |
-| `DEPLOY_TANPA_SSH.md` | deploy hanya dengan File Manager, phpMyAdmin, dan Cron (hosting tanpa SSH) |
 | `deploy.sh`, `scripts/backup.sh` | update di server dan backup database + unggahan |
 
 Sebelum commit, jika `public/css/style.css` atau `public/js/main.js` berubah: `npm install` (sekali) lalu `npm run build`.
